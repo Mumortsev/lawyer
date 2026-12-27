@@ -102,7 +102,8 @@ const profiles=[
           </div>}
           {entries(k).filter(e=>path==='praktika/dtp'?e.path.includes('/dtp-'):path==='praktika/gazifikatsiya'?!e.path.includes('/dtp-'):true).slice(0,path?100:3).map((e,i)=>
             <a class="record" href={link(e.path)}>
-              <span>{!path && k==="praktika" && <Mark/>}{String(i+1).padStart(2,'0')}</span><div><h3>{e.title}</h3><p>{e.lead}</p></div><span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 22 22 4M5 4H22V21"/></svg></span>
+              {!path && k==='praktika' && <aside aria-hidden="true" class="cover"><Mark/><b>Дело　0{i+1}</b><em>{e.title}</em></aside>}
+              <span class="index">{!path && k==="praktika" && <Mark/>}{String(i+1).padStart(2,'0')}</span><div><h3>{e.title}</h3><p>{e.lead}</p></div><span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 22 22 4M5 4H22V21"/></svg></span>
             </a>)}
           {!path && <a class="more" href={link(k)}>Весь раздел →</a>}
         </section>)}

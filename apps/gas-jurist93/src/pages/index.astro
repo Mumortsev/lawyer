@@ -1,4 +1,5 @@
 ---
+import Build from '../components/Build.astro';
 import House from '../components/House.astro';
 import '../styles/hero.css';
 const assets = import.meta.env.BASE_URL + 'assets/';
@@ -73,6 +74,8 @@ const steps=[
       </details>
     </header>
     <main id="main-content">
+      <div class="story">
+      <div class="stage">
       <svg class="terrain" viewBox="0 0 880 760" fill="none" aria-hidden="true">
         {Array.from({length:42},(_,i)=><path d="M-50 630C90 510 173 811 298 492S570 473 618 256 885 434 1005 97" transform={'translate('+i*5+' '+(-i*11)+')'}/>)}
       </svg>
@@ -84,8 +87,10 @@ const steps=[
           <a class="action" href="#documents">Разобрать договор</a>
           <p class="hint">Демонстрационная версия</p>
         </div>
-        <House assets={assets} />
+        <Build assets={assets} />
       </section>
+      </div>
+      </div>
       <nav id="situations" aria-label="Выберите ситуацию">
         {situations.map(([key,label],i) =>
           <a href={'#'+key}><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -117,7 +122,7 @@ const steps=[
           </details>
         </div>
       </section>
-      <section class="split" id="help"><h2>Чем поможет юрист</h2>
+      <section class="split" id="help"><div><h2>Чем поможет юрист</h2><House assets={assets}/></div>
         <div><h3>Проверить срок</h3><p>Сопоставить договор и дополнительные соглашения с фактическим ходом работ.</p>
         <h3>Потребовать подключения</h3><p>Определить, какие работы должен выполнить исполнитель и как обосновать требование.</p>
         <h3>Оценить просрочку</h3><p>Уточнить период задержки и основания для денежного требования.</p>

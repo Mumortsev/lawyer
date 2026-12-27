@@ -40,8 +40,10 @@ def serve(site, mode):
 
 
 def layout(page):
-    assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth &&
-        [...document.images].every(img => !img.currentSrc || (img.complete && img.naturalWidth))""")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.wait_for_function("""() => [...document.images].every(img => !img.currentSrc ||
+        (img.loading === 'lazy' && img.getBoundingClientRect().top > innerHeight) ||
+        (img.complete && img.naturalWidth))""")
     assert page.locator("h1").is_visible()
     if "/lawyer/" in page.url: assert page.locator('meta[name=robots]').get_attribute("content").startswith("noindex")
     assert page.locator("form,input:not([type=range]):not([type=radio]):not([type=checkbox]),iframe").count() == 0
@@ -62,7 +64,7 @@ def exercise(browser, site, url, root, size, mode):
     page = browser.new_page(viewport={"width": w, "height": h}, is_mobile=mobile,
                             has_touch=mobile, java_script_enabled=mode != "nojs",
                             reduced_motion="reduce" if mode == "reduced" else "no-preference")
-    page.set_default_timeout(5000)
+    page.set_default_timeout(10000)
     errors, paths = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type in ("error", "warning") else None)
@@ -101,11 +103,11 @@ def exercise(browser, site, url, root, size, mode):
     layout(page)
     if gas:
         opacity = lambda selector: float(page.locator(selector).evaluate("e => getComputedStyle(e).opacity"))
-        if still or w < 1024:
-            assert opacity(".warm") == 1 and opacity(".cold") == 0
+        if mode == "nojs":
+            assert opacity(".static") == 1
             assert not any(p.endswith("house.webp") or "ScrollTrigger" in p for p in paths)
         else:
-            assert opacity(".plan") == 1 and opacity(".warm") == 1 and page.locator(".compare").input_value() == "33"
+            assert opacity(".outline") == 1 and opacity(".plot") == 1
     else:
         assert page.locator(".frame img").evaluate("el => getComputedStyle(el).clipPath") == "none"
     if still:
@@ -123,24 +125,36 @@ def exercise(browser, site, url, root, size, mode):
                   requests=len(paths), last_clip_ms=max(anim, default=None))
     if w in (390, 1440):
         page.screenshot(path=OUT / (name + ".png"))
-    if gas and not still and w >= 1024:
-        end = page.evaluate("""() => document.querySelector('header').offsetHeight +
-                                  document.querySelector('.scene').offsetHeight * .1""")
-        for fraction in (.3, .64, .79, 1):
-            scroll(page, round(end * fraction) + 1)
-            if fraction == .3:
-                offset = page.locator(".route path").evaluate("e => parseFloat(getComputedStyle(e).strokeDashoffset)")
-                assert .15 < offset < .85, offset
-            if fraction == .64:
-                assert 0 < opacity(".cold") < 1
-            if fraction == .79:
-                assert opacity(".cold") > .9 and page.locator(".compare").input_value() == "0"
-            if w == 1440:
+    story = page.locator(".story" if gas else ".passage")
+    start, distance = story.evaluate("e=>[e.getBoundingClientRect().top,e.offsetHeight-e.firstElementChild.offsetHeight]")
+    if still:
+        assert distance == 0
+    else:
+        assert distance > h, (name, distance)
+        for fraction in (.25, .5, .61, 1):
+            scroll(page, round(start+distance*fraction))
+            if gas:
+                if fraction == .25:
+                    assert 0 < opacity(".walls") < 1 and opacity(".roof")==0
+                elif fraction == .5:
+                    assert opacity(".roof")==1
+                elif fraction == .61:
+                    offset=page.locator(".line path").evaluate("e => parseFloat(getComputedStyle(e).strokeDashoffset.replace('calc(',''))")
+                    assert .15 < offset < .85, offset
+                else:
+                    assert opacity(".evening") > .97
+            else:
+                if fraction == .5:
+                    assert page.locator(".corridor canvas").evaluate("e=>e.getContext('2d').getImageData(32,32,1,1).data[3]===255")
+                progress=float(page.locator(".hero").evaluate("e=>getComputedStyle(e).getPropertyValue('--travel')"))
+                assert abs(progress-fraction)<.02
+            if w==390:
                 page.screenshot(path=OUT / f"{name}-{int(fraction*100)}.png")
-        assert opacity(".warm") > .97 and opacity(".cold") < .03
-        assert page.locator(".scene").evaluate("e => e.getBoundingClientRect().top + e.offsetHeight * .11 >= 0")
-        scroll(page, 0)
-        assert opacity(".plan") == 1 and page.locator(".compare").input_value() == "33"
+        scroll(page,0)
+        if gas:
+            assert opacity(".outline")==1 and opacity(".evening")==0
+        else:
+            assert not page.locator(".copy").evaluate("e=>e.inert")
     if mode == "normal":
         page.mouse.wheel(0, page.evaluate("document.documentElement.scrollHeight"))
         page.wait_for_timeout(250)

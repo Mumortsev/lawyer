@@ -36,6 +36,8 @@ with sync_playwright() as pw:
                 capture("article")
             if path=='gas/':
                 slider=page.locator('.compare')
+                page.locator(".scene").scroll_into_view_if_needed()
+                slider.wait_for(state="visible")
                 box=slider.bounding_box()
                 y=box['y']+box['height']/2
                 page.mouse.move(box['x']+box['width']*.33,y)

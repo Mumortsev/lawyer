@@ -2,13 +2,12 @@
 interface Props { assets: string }
 const { assets } = Astro.props;
 ---
-<figure class="scene" data-cold={assets+'house.webp'}>
+<figure class="scene">
   <div class="model" aria-hidden="true">
     <picture>
       <source media="(max-width: 1023px)" srcset={assets+'poster.webp'} />
-      <img class="warm" width="1672" height="1210" src={assets+'warm.webp'} fetchpriority="high" alt="" />
+      <img class="warm" width="1672" height="1210" src={assets+'warm.webp'} loading="lazy" alt="" />
     </picture>
-    <img class="cold" width="1672" height="1210" alt="" />
   </div>
   <div class="drawing" aria-hidden="true">
     <svg viewBox="0 0 760 550" fill="none" stroke="currentColor">
@@ -28,10 +27,9 @@ const { assets } = Astro.props;
 <script>
   const scene = document.querySelector<HTMLElement>('.scene')!;
   const warm = scene.querySelector<HTMLImageElement>('.warm')!;
-  const cold = scene.querySelector<HTMLImageElement>('.cold')!;
   const control = scene.querySelector<HTMLInputElement>('.compare')!;
   const caption = scene.querySelector('figcaption')!;
-  let manual = false;
+
   function compare(value:number) {
     scene.style.setProperty('--split', value+'%');
     control.value = String(Math.round(value));
@@ -46,37 +44,8 @@ const { assets } = Astro.props;
   if(warm.complete) enable();
   else warm.addEventListener('load',enable,{once:true});
   control.addEventListener('input',()=>{
-    manual = true;
+
     compare(control.valueAsNumber);
   });
   warm.addEventListener('error',()=>scene.classList.add('fallback'));
-  const media=matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
-  let cleanup:(()=>void)|undefined;
-  let request=0;
-  async function configure() {
-    cleanup?.();
-    const current=++request;
-    if(!manual) compare(33);
-    if(!media.matches || (navigator as Navigator & {connection?:{saveData:boolean}}).connection?.saveData) return;
-    cold.src=scene.dataset.cold!;
-    const [{gsap},{ScrollTrigger}]=await Promise.all([import('gsap'),import('gsap/ScrollTrigger'),cold.decode(),warm.decode()]);
-    if(current!==request) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx=gsap.context(()=>{
-      const state={split:33};
-      gsap.timeline({
-        defaults:{ease:'none'},
-        scrollTrigger:{start:0,end:()=>document.querySelector("header")!.offsetHeight+scene.offsetHeight*.1,scrub:true,invalidateOnRefresh:true}
-      })
-        .fromTo('.route path',{attr:{'stroke-dashoffset':1}},{attr:{'stroke-dashoffset':0},duration:.3},.15)
-        .fromTo('.route circle',{opacity:0},{opacity:1,duration:.04},.41)
-        .to(state,{split:0,duration:.40,onUpdate:()=>{if(!manual && document.activeElement!==control)compare(state.split)}},.35)
-        .fromTo(cold,{opacity:0},{opacity:1,duration:.35},.45)
-        .to(cold,{opacity:0,duration:.2},.8);
-    },scene);
-    cleanup=()=>ctx.revert();
-  }
-  function update(){configure().catch(()=>{cold.style.opacity='0'})}
-  media.addEventListener('change',update);
-  update();
 </script>

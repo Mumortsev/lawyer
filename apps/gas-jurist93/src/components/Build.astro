@@ -1,0 +1,75 @@
+---
+interface Props {assets:string}
+const {assets}=Astro.props;
+const phases=['Проект','Дом','Сеть','Свет'];
+---
+<div class="land" aria-hidden="true">
+  <img class="static" width="1104" height="799" src={assets+'poster.webp'} alt=""/>
+  {['plot','base','walls','roof','evening'].map((name)=>
+    <img class={name} width="1104" height="799" src={assets+name+'.webp'} alt=""/>)}
+  <img class="outline" width="760" height="550" src={assets+'plan.svg'} alt=""/>
+  <svg class="line" viewBox="0 0 760 550" fill="none" stroke="#fe822a">
+    <path d="M22 461 145 429 234 478 297 461V373" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1" />
+    <circle cx="297" cy="373" r="8" fill="#fff6c1" stroke-width="3"/>
+  </svg>
+</div>
+<div class="chapters" role="group" aria-label="Этапы анимации дома" hidden>
+  {phases.map((name,i)=><button type="button" aria-pressed={i===0}><span>0{i+1}</span> {name}</button>)}
+</div>
+<script>
+  const story=document.querySelector<HTMLElement>('.story')!;
+  const stage=story.querySelector<HTMLElement>('.stage')!;
+  const chapters=story.querySelector<HTMLElement>('.chapters')!;
+  const controls=Array.from(chapters.querySelectorAll('button'));
+  const stops=[0,.5,.715,1];
+  const motion=matchMedia('(prefers-reduced-motion:no-preference) and (min-height:580px)');
+  const clamp=(n:number)=>Math.max(0,Math.min(1,n));
+  const ease=(t:number)=>t*t*(3-2*t);
+  let frame=0, selected=-1, distance=0;
+  function paint(progress:number){
+    const value=(a:number,b:number)=>ease(clamp((progress-a)/(b-a)));
+    const tracks={
+      foundation:value(.015,.16), building:value(.12,.34), cover:value(.29,.49),
+      blueprint:1-value(.18,.37), pipe:value(.5,.71), spark:value(.69,.73),
+      night:value(.71,.95), lamps:value(.81,.985)
+    };
+    for(const [name,n] of Object.entries(tracks))stage.style.setProperty('--'+name,String(n));
+    stage.classList.toggle("after-sunset",tracks.night>=.49);
+    const active=progress<.26?0:progress<.56?1:progress<.79?2:3;
+    if(selected!==active){
+      controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+      selected=active;
+    }
+  }
+  function update(){
+    if(frame || !distance) return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      if(distance)paint(clamp(-story.getBoundingClientRect().top/distance));
+    });
+  }
+  function resize(){
+    story.classList.toggle('cinema',motion.matches && stage.offsetHeight<=innerHeight+6);
+    distance=story.offsetHeight-stage.offsetHeight;
+    if(!distance)paint(stops[Math.max(0,selected)]);
+    update();
+  }
+  controls.forEach((button,i)=>button.addEventListener('click',()=>{
+    if(!distance){paint(stops[i]);return;}
+    const top=scrollY+story.getBoundingClientRect().top+distance*stops[i];
+    window.scrollTo({top:i===0?0:top,behavior:'smooth'});
+  }));
+  async function enable(){
+    await Promise.all(Array.from(stage.querySelectorAll<HTMLImageElement>('.land img:not(.static)')).map(img=>img.decode()));
+    paint(0);
+    chapters.hidden=false;
+    stage.classList.add('loaded');
+    resize();
+    new ResizeObserver(resize).observe(stage);
+    motion.addEventListener('change',resize);
+    window.addEventListener('scroll',update,{passive:true});
+    window.addEventListener('resize',resize);
+    window.addEventListener('pageshow',update);
+  }
+  enable().catch(()=>stage.classList.remove('loaded'));
+</script>

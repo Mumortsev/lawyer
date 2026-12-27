@@ -54,7 +54,7 @@ h1 em{font-style:normal;color:var(--ember)}
 .action:hover{background:#913708;text-decoration:none}
 .action:after{transform:none;background:currentColor}
 .copy .hint{font-size:13px;color:#53635c;margin-top:17px}
-.scene{width:109%;margin-left:-2%;aspect-ratio:760/550;position:relative;isolation:isolate}
+.scene{--split:33%;width:109%;margin-left:-2%;aspect-ratio:760/550;position:relative;isolation:isolate}
 .scene :is(svg,img,.drawing,.model,.rail,.compare){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .model{filter:drop-shadow(6px 28px 18px #394a3a33)}
 .drawing,.cold,.rail{opacity:0}
@@ -64,7 +64,7 @@ h1 em{font-style:normal;color:var(--ember)}
 .ready .drawing{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
 .ready .model{clip-path:inset(0 0 0 var(--split))}
 .scene .route{color:#ef691a}
-.scene .rail{width:2px;left:clamp(8px,var(--split),100% - 8px);background:linear-gradient(transparent,#b54714 14%,#b54714 87%,transparent)}
+.scene .rail{width:2px;left:clamp(25px,var(--split),100% - 25px);background:linear-gradient(transparent,#b54714 14%,#b54714 87%,transparent)}
 .rail span{position:absolute;width:50px;aspect-ratio:1;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ember);border:2px solid white;border-radius:50%;box-shadow:0 5px 17px #41382545}
 .rail span:before,.rail span:after{content:'';position:absolute;top:18px;left:12px;border:solid white;border-width:0 0 2px 2px;transform:rotate(45deg);width:8px;height:8px}
 .rail span:after{left:24px;transform:rotate(-135deg)}
@@ -79,9 +79,6 @@ figcaption span{padding-inline:12px;color:var(--ember)}
 #situations a:after{margin-left:auto}
 #situations svg{color:var(--gold);flex:none}
 :focus-visible{outline-color:var(--ember)}
-@media(min-width:1024px) and (prefers-reduced-motion:no-preference){
- .scene{position:sticky;top:0;align-self:start;margin-top:max(12px,calc((min(100svh - 208px,56vw) - min(39.4vw,672px))/2))}
-}
 @media(prefers-reduced-motion:no-preference){
  .action,.action:after,#situations a:after{transition:transform .3s,background-color .3s}
  .action:hover:after{transform:translateX(5px)}
@@ -187,3 +184,66 @@ body>#steps,body>#contacts,footer{background:var(--forest);color:var(--milk);wid
 }
 @media(max-width:900px){.journey svg{width:82%;margin:auto}}
 @media(max-width:1023px){.terrain{mask-image:linear-gradient(transparent,#000 36%)}}
+
+/* Vertical chapter sequence. Without script, the completed house is visible. */
+.story {background:var(--forest);width:100vw;margin-inline:calc(50% - 50vw)}
+.stage {background:var(--milk);position:relative;isolation:isolate;overflow:clip}
+.stage::before {content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 70% 73%,#2d5361,#0a232e 72%);opacity:clamp(0,calc(1.65 * var(--night,0) - .31),1)}
+
+.cinema::after {content:"";display:block;height:125svh}
+.cinema .stage {position:sticky;top:0}
+.stage .hero {width:var(--width);margin:auto;min-height:calc(100svh - 95px);grid-template-rows:1fr auto;padding-bottom:24px}
+.land {width:110%;margin-left:-3%;aspect-ratio:760/550;position:relative;isolation:isolate;pointer-events:none}
+.land>* {position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.land .static{opacity:1}
+.loaded .static{opacity:0}
+.loaded .plot{opacity:1;filter:drop-shadow(0 21px 17px #16221730)}
+.loaded .outline {opacity:var(--blueprint);transform:scale(.67544);}
+.loaded .base{opacity:var(--foundation);transform:translateY(calc(-10% * (1 - var(--foundation))))}
+.loaded .walls{opacity:var(--building);transform:translateY(calc(-15% * (1 - var(--building))))}
+.loaded .roof{opacity:var(--cover);transform:translateY(calc(-22% * (1 - var(--cover))))}
+.loaded .evening{opacity:var(--lamps)}
+.loaded .line{opacity:1;filter:drop-shadow(0 1px 3px #f07d227a)}
+.line path{stroke-dashoffset:calc(1 - var(--pipe))}
+.line circle{opacity:var(--spark)}
+.stage.loaded .copy,.stage.loaded .copy p,.chapters{color:var(--forest)}
+.stage.loaded h1 em{color:var(--ember)}
+.stage.loaded .terrain{opacity:calc(1 - var(--night))}
+.chapters:not([hidden]){display:flex;grid-column:1/-1;width:100%;gap:10px}
+.chapters button{border:0;background:none;color:inherit;position:relative;text-align:left;flex:1;min-height:48px;padding:12px 0;font:650 clamp(13px,1.15vw,19px) Manrope;cursor:pointer}
+.chapters button::before,.chapters button::after{content:'';position:absolute;inset:0 0 auto;height:2px;background:currentColor;opacity:.22}
+.chapters button::after{opacity:1;background:#e55c18;transform-origin:left;transform:scaleX(0)}
+.chapters button[aria-pressed=true]::after{transform:none}
+.chapters span{font-size:.77em;letter-spacing:.08em;margin-right:8px;color:inherit}
+#help .scene{width:100%;margin:0 auto 15px}
+@media(prefers-reduced-motion:no-preference){
+ .chapters button::after{transition:transform .28s}
+ .loaded .land{animation:build .75s both}
+}
+@media(max-width:1023px){
+ .stage .hero{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;min-height:calc(100svh - 72px);padding-bottom:10px}
+ .stage .copy{margin:clamp(20px,4svh,48px) 0 0}
+ .stage .copy p:not(.hint){max-width:29em}
+ .stage .hint{margin-top:9px}
+ .land{align-self:center;width:min(111%,65svh);margin:0}
+ .chapters:not([hidden]){gap:7px}
+ .chapters button{text-align:center}
+ .chapters span{display:block;margin:0 0 3px;font-size:10px}
+}
+@media(max-width:1023px) and (max-height:770px){
+ .stage .copy{margin-top:16px}
+ .stage h1{margin-block:14px;font-size:clamp(33px,9.9vw,54px)}
+ .stage .action{margin-top:14px;padding-block:12px}
+ .land{width:min(112%,56svh)}
+}
+.stage.after-sunset :is(.copy,.copy p,.chapters){color:white}
+.stage.after-sunset .copy h1 em{color:var(--gold)}
+.stage.after-sunset .region:before{border-color:var(--gold);background:radial-gradient(circle,var(--gold) 2px,transparent 3px)}
+.stage.after-sunset .chapters button:after{background:var(--gold)}
+.stage.after-sunset :focus-visible{outline-color:var(--gold)}
+.loaded .land::after{content:'';position:absolute;inset:0;opacity:var(--lamps);background:radial-gradient(ellipse 20% 21% at 45% 59%,#ffa34848,transparent)}
+@media(max-width:1023px) and (max-height:660px){
+ .stage .region{display:none}
+ .stage h1{margin-top:0}
+ .stage .copy p:not(.hint){font-size:15px}
+}

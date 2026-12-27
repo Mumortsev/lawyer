@@ -47,7 +47,7 @@
 }
 @media(max-width:374px){.passage .copy .actions a:last-child{display:none}}
 .cover{display:none}
-.home #praktika .record{background:linear-gradient(to bottom,#e0d6bf,#fffdf7 22%);box-shadow:inset 0 0 0 1px #cec2ab;color:var(--ink);perspective:1150px;overflow:clip;contain:paint}
+.home #praktika .record{background:linear-gradient(to bottom,#e0d6bf,#fffdf7 22%);box-shadow:inset 0 0 0 1px #cec2ab;color:var(--ink);perspective:1150px;perspective-origin:50% 100%;overflow:clip;contain:paint}
 .home #praktika .record:nth-of-type(n){background-color:#f8f5ed;background-image:linear-gradient(to bottom,#e4dac3,#fffdf7 26%)}
 .home #praktika .record .index,.home #praktika .record span:last-child{color:#765122;border-color:#938575}
 .home #praktika .record p{color:#414c58}

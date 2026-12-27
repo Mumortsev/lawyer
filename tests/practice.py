@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    response = page.goto(base + "?v=gallery11", wait_until="networkidle")
+    response = page.goto(base + "?v=gallery11b", wait_until="networkidle")
     assert response.ok
     page.wait_for_timeout(1450)
     canvas = page.locator(".corridor canvas")
@@ -35,6 +35,7 @@ with sync_playwright() as pw:
               const width = document.documentElement.scrollWidth;
               if (width > innerWidth || scrollX || r.left < -1 || r.right > innerWidth+1)
                 throw Error(JSON.stringify({width, innerWidth, scrollX, left:r.left, right:r.right}));
+              if (fraction === .25 && r.height > 1) throw Error("Fold still covers " + r.height + "px");
               states.push(Number(card.style.getPropertyValue('--fold')));
             }
             list.push(states);

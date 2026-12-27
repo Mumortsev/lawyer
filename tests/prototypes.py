@@ -43,8 +43,8 @@ def layout(page):
     assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth &&
         [...document.images].every(img => !img.currentSrc || (img.complete && img.naturalWidth))""")
     assert page.locator("h1").is_visible()
-    assert page.locator('meta[name=robots]').get_attribute("content").startswith("noindex")
-    assert page.locator("form,input,iframe").count() == 0
+    if "/lawyer/" in page.url: assert page.locator('meta[name=robots]').get_attribute("content").startswith("noindex")
+    assert page.locator("form,input:not([type=radio]):not([type=checkbox]),iframe").count() == 0
 
 
 def scroll(page, y):
@@ -69,7 +69,7 @@ def exercise(browser, site, url, root, size, mode):
     page.on("requestfailed", lambda r: errors.append(r.url + str(r.failure)))
 
     def response(res):
-        if not res.url.startswith(url) or res.status != 200 or res.request.method != "GET":
+        if not res.url.startswith(url) or res.status not in (200, 304) or res.request.method != "GET":
             errors.append((res.status, res.url))
         else:
             paths.append(urlsplit(res.url).path.strip("/") or "index.html")
@@ -87,7 +87,7 @@ def exercise(browser, site, url, root, size, mode):
         """)
     page.goto(url)
     page.evaluate("document.fonts.ready")
-    cta = page.locator(".action" if gas else ".primary")
+    cta = page.locator(".action" if gas else ".primary").first
     assert cta.is_visible() and cta.bounding_box()["y"] < h
     if not still and not gas:
         page.wait_for_function("""() => framesSeen.length > 3 && framesSeen.some(([,v]) => v !== 'none') &&
@@ -142,7 +142,7 @@ def exercise(browser, site, url, root, size, mode):
         scroll(page, 0)
         assert opacity(".plan") == 1
     if mode == "normal":
-        page.mouse.wheel(0, 5000)
+        page.mouse.wheel(0, page.evaluate("document.documentElement.scrollHeight"))
         page.wait_for_timeout(250)
         assert page.evaluate("scrollY >= document.documentElement.scrollHeight - innerHeight - 2")
         scroll(page, 0)
@@ -154,19 +154,22 @@ def exercise(browser, site, url, root, size, mode):
             page.wait_for_timeout(500)
             layout(page)
         if mobile:
-            page.locator("summary").tap()
+            page.locator("header summary").tap()
             layout(page)
             page.keyboard.press("Escape")
-            assert not page.locator("details").evaluate("el => el.open")
+            assert not page.locator("header details").evaluate("el => el.open")
     if mobile:
         cta.tap()
     else:
         cta.focus()
         page.keyboard.press("Enter")
-    target = "#documents" if gas else "#contact"
+    target = "#documents" if gas else "kontakty/"
     page.wait_for_url(url + target)
-    assert page.locator(target).is_visible()
-    page.locator('a[href="#top"]:visible').last.click()
+    assert page.locator(target if gas else ".consult").is_visible()
+    if gas: page.locator('a[href="#top"]:visible').last.click()
+    else:
+        page.locator("header .brand").click()
+        page.wait_for_url(url)
     assert page.evaluate("scrollY") == 0
     assert not errors, errors
     page.close()

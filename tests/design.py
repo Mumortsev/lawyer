@@ -50,7 +50,7 @@ with sync_playwright() as pw:
                 assert slider.input_value()=='0'
                 slider.press('End')
                 assert slider.input_value()=='100'
-                page.locator('#situations a').last.click()
+                page.locator('#situations label').last.click()
                 assert page.locator('input[value=connected]').is_checked()
                 page.locator('#outcome summary').click()
                 assert page.locator('.result.connected').is_visible()

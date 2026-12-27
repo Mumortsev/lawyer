@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_default_timeout(16000)
-        response = page.goto(base + path + "?v=mobile10", wait_until="networkidle")
+        response = page.goto(base + path + "?v=seasons12", wait_until="networkidle")
         page.wait_for_timeout(1450)
         print(response.url, response.status, flush=True)
         assert response.ok
@@ -33,7 +33,7 @@ with sync_playwright() as pw:
             assert scroll > 180 if direction < 0 else scroll < 65
         if path:
             page.locator(".chapters button").last.tap()
-            page.wait_for_selector(".stage.after-sunset")
+            page.wait_for_function("document.querySelector('#month').textContent === 'Апрель 2026'")
             page.wait_for_timeout(400)
             page.locator(".chapters button").first.tap()
             page.wait_for_function("scrollY === 0")

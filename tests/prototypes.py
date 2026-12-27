@@ -111,11 +111,10 @@ def exercise(browser, site, url, root, size, mode):
     layout(page)
     if gas:
         opacity = lambda selector: float(page.locator(selector).evaluate("e => getComputedStyle(e).opacity"))
-        if mode == "nojs":
-            assert opacity(".static") == 1
-            assert not any(p.endswith("house.webp") or "ScrollTrigger" in p for p in paths)
-        else:
-            assert opacity(".outline") == 1 and opacity(".plot") == 1
+        assert opacity(".summer")==1
+        assert opacity(".autumn")==0 and opacity(".spring")==0
+        assert page.locator(".chapters").is_visible() == (mode!="nojs")
+        assert page.locator("#month").inner_text() == "Июль 2025"
     else:
         assert page.locator(".frame img").evaluate("el => getComputedStyle(el).clipPath") == "none"
     if not gas and w < 900 and not still:
@@ -145,15 +144,16 @@ def exercise(browser, site, url, root, size, mode):
         for fraction in (.25, .5, .61, 1):
             scroll(page, round(start+distance*fraction))
             if gas:
+                assert page.locator(".dates strong").first.inner_text()=="1 июля 2025"
                 if fraction == .25:
-                    assert 0 < opacity(".walls") < 1 and opacity(".roof")==0
+                    assert opacity(".autumn") > .94 and opacity(".winter")==0
                 elif fraction == .5:
-                    assert opacity(".roof")==1
+                    assert .4 < opacity(".winter") < .6
                 elif fraction == .61:
-                    offset=page.locator(".line path").evaluate("e => parseFloat(getComputedStyle(e).strokeDashoffset.replace('calc(',''))")
-                    assert .15 < offset < .85, offset
+                    assert opacity(".winter") > .97 and opacity(".spring")==0
                 else:
-                    assert opacity(".evening") > .97
+                    assert opacity(".spring") > .97
+                    assert page.locator("#month").inner_text()=="Апрель 2026"
             else:
                 if fraction == .5:
                     assert page.locator(".corridor canvas").evaluate("e=>!e.hidden && e.getContext('webgl2')?.getError()===0 && e.width>=e.clientWidth*.89")
@@ -163,7 +163,7 @@ def exercise(browser, site, url, root, size, mode):
                 page.screenshot(path=OUT / f"{name}-{int(fraction*100)}.png")
         scroll(page,0)
         if gas:
-            assert opacity(".outline")==1 and opacity(".evening")==0
+            assert opacity(".autumn")==0 and opacity(".spring")==0
         else:
             assert not page.locator(".copy").evaluate("e=>e.inert")
     if mode == "normal":
@@ -194,7 +194,17 @@ def exercise(browser, site, url, root, size, mode):
     target = "#documents" if gas else "kontakty/"
     page.wait_for_url(url + target)
     assert page.locator(target if gas else ".consult").is_visible()
-    if gas: page.locator('a[href="#top"]:visible').last.click()
+    if gas:
+        for key in ("late", "postponed", "connected"):
+            page.locator("#"+key).check()
+            assert page.locator(".result."+key).is_visible()
+            assert page.locator(".result:visible").count()==1
+            page.locator("#outcome summary").click()
+            assert page.locator(".message."+key).is_visible()
+            assert page.locator(".message:visible").count()==1
+            page.locator("#outcome summary").click()
+            layout(page)
+        page.locator('a[href="#top"]:visible').last.click()
     else:
         page.locator("header .brand").click()
         page.wait_for_url(url)

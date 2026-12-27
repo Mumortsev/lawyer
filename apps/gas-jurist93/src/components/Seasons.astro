@@ -1,0 +1,106 @@
+---
+import {Image} from 'astro:assets';
+import summer from '../seasons/summer.png';
+import autumn from '../seasons/autumn.png';
+import winter from '../seasons/winter.png';
+import spring from '../seasons/spring.png';
+
+const seasons = [
+  {photo:summer, label:'Лето', name:'summer'},
+  {photo:autumn, label:'Осень', name:'autumn'},
+  {photo:winter, label:'Зима', name:'winter'},
+  {photo:spring, label:'Весна', name:'spring'}
+];
+---
+<div class="story">
+  <section class="stage" aria-labelledby="heading">
+    <div class="garden" aria-hidden="true">
+      {seasons.map(({photo,name},i) =>
+        <Image src={photo} alt="" class={name} format="webp" quality={82}
+          widths={[768,1152,1536]} sizes="(max-width: 900px) 100vw, 75vw"
+          loading="eager" fetchpriority={i===0?'high':'low'} />)}
+      <svg class="snow" viewBox="0 0 760 520" preserveAspectRatio="xMidYMid slice">
+        {[0,1].map(layer=><g>
+          {Array.from({length:layer?38:80},(_,i)=>
+            <circle cx={(i*241.17+layer*67)%760} cy={((i*i*11.37+64*i)%950)-390}
+              r={(layer?1.8:0.65)+i%4*.32} fill="white" opacity={.35+.15*(i%4)} />)}
+        </g>)}
+      </svg>
+    </div>
+    <div class="intro">
+      <div class="region">Краснодарский край</div>
+      <h1 id="heading">Дом готов.<br/><em>А газа всё нет?</em></h1>
+      <p>Юрист проверит срок по договору и объяснит, как требовать подключения и есть ли основания для неустойки.</p>
+      <a class="action" href="#documents">Разобрать мою ситуацию</a>
+      <p class="hint">Демоверсия · Без загрузки документов</p>
+    </div>
+    <div class="calendar">
+      <div class="dates">
+        <div>Срок по договору <span>· пример</span><strong>1 июля 2025</strong></div>
+        <svg width="32" height="16" viewBox="0 0 32 16" aria-hidden="true"><path d="M0 8H30M23 1L30 8L23 15" stroke="currentColor" fill="none" stroke-width="1.5"/></svg>
+        <div>На календаре<strong id="month">Июль 2025</strong></div>
+      </div>
+      <div class="chapters" role="group" aria-label="Сезон в примере" hidden>
+        {seasons.map(({label},i)=><button type="button" aria-pressed={i===0}>{label}</button>)}
+      </div>
+      <noscript>К апрелю 2026 года газ так и не подключили. Пример ситуации.</noscript>
+    </div>
+  </section>
+</div>
+<script>
+  const story=document.querySelector<HTMLElement>('.story')!;
+  const stage=story.querySelector<HTMLElement>('.stage')!;
+  const chapters=story.querySelector<HTMLElement>('.chapters')!;
+  const controls=Array.from(chapters.querySelectorAll('button'));
+  const month=story.querySelector<HTMLElement>('#month')!;
+  const months=['Июль 2025','Август 2025','Сентябрь 2025','Октябрь 2025','Ноябрь 2025',
+                'Декабрь 2025','Январь 2026','Февраль 2026','Март 2026','Апрель 2026'];
+  const motion=matchMedia('(prefers-reduced-motion:no-preference) and (min-height:580px)');
+  const clamp=(n:number)=>Math.max(0,Math.min(1,n));
+  let frame=0, selected=-1, distance=0;
+  function paint(progress:number){
+    const dissolve=(center:number)=>{
+      const t=clamp((progress-center+.095)/.19);
+      return t*t*(3-2*t);
+    };
+    const autumn=dissolve(1/6), winter=dissolve(.5), spring=dissolve(5/6);
+    stage.style.setProperty('--autumn',String(autumn));
+    stage.style.setProperty('--winter',String(winter));
+    stage.style.setProperty('--spring',String(spring));
+    stage.style.setProperty('--snow',String(winter*(1-spring)));
+    stage.style.setProperty('--drift',String(clamp((progress-.4)*1.8)));
+    const date=months[Math.round(progress*9)];
+    if(month.textContent!==date) month.textContent=date;
+    const active=Math.round(progress*3);
+    if(selected!==active){
+      controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+      selected=active;
+    }
+  }
+  function update(){
+    if(frame || !distance) return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      if(distance)paint(clamp(-story.getBoundingClientRect().top/distance));
+    });
+  }
+  function resize(){
+    story.classList.toggle('cinema',motion.matches && stage.offsetHeight<=innerHeight+2);
+    distance=story.offsetHeight-stage.offsetHeight;
+    if(!distance)paint(Math.max(0,selected)/3);
+    update();
+  }
+  controls.forEach((button,i)=>button.addEventListener('click',()=>{
+    if(!distance){paint(i/3);return;}
+    const top=scrollY+story.getBoundingClientRect().top+distance*i/3;
+    window.scrollTo({top:i===0?0:top,behavior:'smooth'});
+  }));
+  paint(0);
+  chapters.hidden=false;
+  resize();
+  new ResizeObserver(resize).observe(stage);
+  motion.addEventListener('change',resize);
+  window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',resize);
+  window.addEventListener('pageshow',update);
+</script>

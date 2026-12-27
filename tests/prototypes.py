@@ -112,7 +112,12 @@ def exercise(browser, site, url, root, size, mode):
     if gas:
         opacity = lambda selector: float(page.locator(selector).evaluate("e => getComputedStyle(e).opacity"))
         assert opacity(".summer")==1
-        assert opacity(".autumn")==0 and opacity(".spring")==0
+        if mode=="nojs":
+            assert page.locator(".garden img").count()==1
+            assert not any(Path(path).name.startswith(("autumn.", "winter.", "spring.")) for path in paths)
+            assert page.locator(".calendar noscript").is_visible()
+        else:
+            assert opacity(".autumn")==0 and opacity(".spring")==0
         assert page.locator(".chapters").is_visible() == (mode!="nojs")
         assert page.locator("#month").inner_text() == "Июль 2025"
     else:
@@ -130,7 +135,7 @@ def exercise(browser, site, url, root, size, mode):
             f = f / "index.html"
         data = f.read_bytes()
         raw += len(data)
-        compressed += len(data) if f.suffix in (".webp", ".woff2") else len(gzip.compress(data))
+        compressed += len(data) if f.suffix in (".webp", ".avif", ".woff2") else len(gzip.compress(data))
     result = dict(test=name, fcp_ms=paint, body_bytes=raw, gzip_estimate=compressed,
                   requests=len(paths), last_clip_ms=max(anim, default=None))
     if w in (390, 1440):

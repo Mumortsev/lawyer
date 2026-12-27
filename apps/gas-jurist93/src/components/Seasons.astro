@@ -15,10 +15,15 @@ const seasons = [
 <div class="story">
   <section class="stage" aria-labelledby="heading">
     <div class="garden" aria-hidden="true">
-      {seasons.map(({photo,name},i) =>
-        <Image src={photo} alt="" class={name} format="webp" quality={82}
-          widths={[768,1152,1536]} sizes="(max-width: 900px) 100vw, 75vw"
-          loading="eager" fetchpriority={i===0?'high':'low'} />)}
+      <Image src={summer} alt="" class="summer" format="avif" quality={54}
+        widths={[768,1152,1536]} sizes="(max-width: 1023px) 100vw, 75vw"
+        loading="eager" fetchpriority="high" />
+      <template>
+        {seasons.slice(1).map(({photo,name}) =>
+          <Image src={photo} alt="" class={name} format="avif" quality={54}
+            widths={[768,1152,1536]} sizes="(max-width: 1023px) 100vw, 75vw"
+            loading="eager" fetchpriority="low" />)}
+      </template>
       <svg class="snow" viewBox="0 0 760 520" preserveAspectRatio="xMidYMid slice">
         {[0,1].map(layer=><g>
           {Array.from({length:layer?38:80},(_,i)=>
@@ -95,6 +100,11 @@ const seasons = [
     const top=scrollY+story.getBoundingClientRect().top+distance*i/3;
     window.scrollTo({top:i===0?0:top,behavior:'smooth'});
   }));
+  // Reserve the first network round trip for the visible season.
+  const next=stage.querySelector<HTMLTemplateElement>('template')!;
+  const first=stage.querySelector<HTMLImageElement>('.summer')!;
+  const loadSeasons=()=>next.replaceWith(next.content);
+  first.decode().then(loadSeasons,loadSeasons);
   paint(0);
   chapters.hidden=false;
   resize();

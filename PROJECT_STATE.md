@@ -2,6 +2,8 @@
 
 **Два демо опубликованы на GitHub Pages.** [ЮРИСТ93](https://mumortsev.github.io/lawyer/) и [ГАЗ-ЮРИСТ93](https://mumortsev.github.io/lawyer/gas/) доступны по HTTPS, проверены HTTP 200.
 
+**12 завершён.** [Публикация 31a0b3d](https://github.com/Mumortsev/lawyer/actions/runs/52176767087) прошла успешно. На [ГАЗ-ЮРИСТ93](https://mumortsev.github.io/lawyer/gas/?v=seasons12) один дом показан в четырёх сезонах. Выбор ситуации меняет пояснение, список документов и текст вопроса юристу. Копирование и календарь проверены на Pages в эмуляции Chromium. Приёма обращений нет. [Видео](https://mumortsev.github.io/lawyer/gas/mobile.mp4?v=seasons12) · [Результаты и ограничения](docs/QA_REPORT.md).
+
 **11 завершён.** [Опубликована версия 92a4045](https://github.com/Mumortsev/lawyer/actions/runs/52173151770). На [ЮРИСТ93](https://mumortsev.github.io/lawyer/?v=gallery11b) папки раскрываются ближе к середине экрана и остаются в границах карточек. Проход через арки отрисовывается в WebGL 2 с учётом плотности экрана. На GitHub Pages пройдены проверки трёх папок на семи размерах экрана в эмуляции Chromium, диагонального свайпа и статической заставки. [Запись прокрутки](https://mumortsev.github.io/lawyer/mobile.mp4?v=gallery11b) · [Проверки и ограничения](docs/QA_REPORT.md). Газовый сайт не менялся.
 
 **10 завершён.** [Сборка и публикация 2093f99](https://github.com/Mumortsev/lawyer/actions/runs/52133828582) прошли успешно. Добавлены мобильная галерея с движением камеры, раскрывающиеся дела и поэтапная сборка дома. На GitHub Pages обе главные и обе записи MP4 вернули 200, свайпы проверены в мобильной эмуляции. [Методика и ограничения](docs/QA_REPORT.md).

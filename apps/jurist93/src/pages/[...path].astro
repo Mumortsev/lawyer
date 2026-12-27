@@ -50,7 +50,7 @@ const profiles=[
       @font-face{font-family:Manrope;src:url("${assets}manrope.woff2") format("woff2");font-weight:200 800;font-display:swap}
     `}></style>
     <script is:inline>
-      if (document.querySelector('link[href$="italic.woff2"]') && !location.hash && matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+      if (document.querySelector('link[href$="italic.woff2"]') && !location.hash && matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)').matches &&
           performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
         document.documentElement.classList.add('opening');
         setTimeout(() => document.documentElement.classList.remove('opening'), 1800);

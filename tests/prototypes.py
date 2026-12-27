@@ -51,7 +51,8 @@ def layout(page):
 
 def scroll(page, y):
     page.evaluate("y => scrollTo(0, y)", y)
-    page.wait_for_timeout(120)
+    # Allow scroll listeners and their requestAnimationFrame callbacks to finish.
+    page.evaluate("()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))")
 
 
 def exercise(browser, site, url, root, size, mode):
@@ -67,7 +68,14 @@ def exercise(browser, site, url, root, size, mode):
     page.set_default_timeout(10000)
     errors, paths = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.on("console", lambda m: errors.append(m.text) if m.type in ("error", "warning") else None)
+    def console(message):
+        # Headless Chromium reads the drawing buffer for screenshots.
+        if (message.type == "warning" and message.text.startswith("[.WebGL-")
+                and "GPU stall due to ReadPixels" in message.text):
+            return
+        if message.type in ("error", "warning"):
+            errors.append(message.text)
+    page.on("console", console)
     page.on("requestfailed", lambda r: errors.append(r.url + str(r.failure)))
 
     def response(res):
@@ -91,7 +99,7 @@ def exercise(browser, site, url, root, size, mode):
     page.evaluate("document.fonts.ready")
     cta = page.locator(".action" if gas else ".primary").first
     assert cta.is_visible() and cta.bounding_box()["y"] < h
-    if not still and not gas:
+    if not still and not gas and w >= 900:
         page.wait_for_function("""() => framesSeen.length > 3 && framesSeen.some(([,v]) => v !== 'none') &&
           getComputedStyle(document.querySelector('.frame img')).clipPath === 'none'""")
         frames = page.evaluate("framesSeen")
@@ -110,7 +118,10 @@ def exercise(browser, site, url, root, size, mode):
             assert opacity(".outline") == 1 and opacity(".plot") == 1
     else:
         assert page.locator(".frame img").evaluate("el => getComputedStyle(el).clipPath") == "none"
-    if still:
+    if not gas and w < 900 and not still:
+        assert page.locator(".corridor canvas").is_visible()
+        assert page.locator(".frame").is_hidden()
+    if still or (not gas and w < 900):
         assert not any("/gsap." in p for p in paths)
     paint = page.evaluate("""() => Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? -1)""")
     raw = compressed = 0
@@ -145,7 +156,7 @@ def exercise(browser, site, url, root, size, mode):
                     assert opacity(".evening") > .97
             else:
                 if fraction == .5:
-                    assert page.locator(".corridor canvas").evaluate("e=>e.getContext('2d').getImageData(32,32,1,1).data[3]===255")
+                    assert page.locator(".corridor canvas").evaluate("e=>!e.hidden && e.getContext('webgl2')?.getError()===0 && e.width>=e.clientWidth*.89")
                 progress=float(page.locator(".hero").evaluate("e=>getComputedStyle(e).getPropertyValue('--travel')"))
                 assert abs(progress-fraction)<.02
             if w==390:
@@ -172,10 +183,13 @@ def exercise(browser, site, url, root, size, mode):
             layout(page)
             page.keyboard.press("Escape")
             assert not page.locator("header details").evaluate("el => el.open")
+    if not gas:
+        page.wait_for_function("() => !document.querySelector('.copy').inert")
     if mobile:
         cta.tap()
     else:
         cta.focus()
+        assert cta.evaluate('e=>document.activeElement===e')
         page.keyboard.press("Enter")
     target = "#documents" if gas else "kontakty/"
     page.wait_for_url(url + target)

@@ -4,11 +4,11 @@ import '../styles/passage.css';
 import Mark from './Mark.astro';
 const { assets } = Astro.props;
 ---
-<div class="passage" data-source={assets+"hall/"}>
+<div class="passage">
 <section class="hero" aria-labelledby="heading">
   <div class="corridor" aria-hidden="true">
-    <img class="threshold" src={assets+'hall/entrance.webp'} alt="" width="432" height="640" fetchpriority="high"/>
-    <canvas width="384" height="568"></canvas>
+    <img class="threshold" src={assets+'hall/portal.webp'} alt="" width="1114" height="2110" fetchpriority="high"/>
+    <canvas hidden></canvas>
     <div class="sunlight"></div>
   </div>
   <div class="frame" aria-hidden="true">
@@ -20,7 +20,7 @@ const { assets } = Astro.props;
     </svg>
     <div class="stone" style={'--marble:url('+assets+'marble.webp);--beam:url('+assets+'light.webp)'}>
       <picture>
-        <source media="(max-width:899px)" srcset={assets+'hall/entrance.webp'}/>
+        <source media="(max-width:899px)" srcset={assets+'hall/portal.webp'}/>
         <img src={assets+'marble.webp'} width="1440" height="1580" alt="" />
       </picture>
       <div class="etching"></div>
@@ -59,20 +59,17 @@ const { assets } = Astro.props;
       const [{ gsap }] = await Promise.all([import('gsap'), photo.decode()]);
       if (!photo || !root.classList.contains('opening') || motion.matches || scrollY > 0) return;
 
-      const small = matchMedia('(max-width: 899px)').matches;
       const scene = gsap.context(() => {
         const timeline = gsap.timeline({ onComplete: finish });
-        timeline.from(".stone",{yPercent:9, scale:1.07, duration: small ? .8 : 1.4,ease:"power3.out"});
+        timeline.from(".stone",{yPercent:9, scale:1.07, duration: 1.4,ease:"power3.out"});
         timeline.fromTo(photo, { clipPath: 'polygon(0% 0%, 100% 0%, 100% 0%, 0% -45%)' }, {
           clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
-          duration: small ? 0.7 : 1.4, ease: 'power2.inOut',
+          duration: 1.4, ease: 'power2.inOut',
         },0);
         document.querySelector(".stone")?.classList.add("revealing");
-        if (!small) {
-          timeline.from('.copy h1, .copy p', {
-            y: 12, opacity: 0.85, stagger: 0.08, duration: 0.52, ease: 'power2.out',
-          }, 0);
-        }
+        timeline.from('.copy h1, .copy p', {
+          y: 12, opacity: 0.85, stagger: 0.08, duration: 0.52, ease: 'power2.out',
+        }, 0);
       });
       function finish() {
         scene.revert();

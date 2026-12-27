@@ -1,6 +1,4 @@
-// Each WebP is a contact sheet of six consecutive frames from the Blender camera.
-const sheets = 10;
-const cells = 6;
+import {gallery} from './gallery';
 const clamp = (x:number) => Math.min(1,Math.max(0,x));
 const phase = (p:number,a:number,b:number) => clamp((p-a)/(b-a));
 
@@ -9,51 +7,41 @@ export function initPassage(){
   if(!track) return;
   const hero=track.querySelector<HTMLElement>('.hero')!;
   const canvas=track.querySelector('canvas')!;
-  const context=canvas.getContext('2d');
-  if(!context) return;
-  const frames: (HTMLImageElement|undefined)[]=[];
   const media=matchMedia('(prefers-reduced-motion:no-preference) and (min-height:560px)');
   const network=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection;
   if(network?.saveData) return;
   const titles=Array.from(track.querySelectorAll<HTMLElement>('.inscription'));
   const copy=track.querySelector<HTMLElement>('.copy')!;
-  let active=false, distance=0, pending=0, current=-1, loading=false, failed=false;
-  async function load(){
-    if(loading || !media.matches) return;
-    loading=true;
-    try{
-      // Fetch out of order so fast swipes also have a near-by frame.
-      for(const pair of [[0,5],[2,8],[1,3],[6,9],[4,7]]){
-        if(!media.matches)break;
-        await Promise.all(pair.map(async index=>{
-          if(frames[index])return;
-          const img=new Image();
-          img.src=track!.dataset.source!+index+'.webp';
-          await img.decode();
-          frames[index]=img;
-          update();
-        }));
-      }
-    }catch{
-      failed=true;
-      resize();
-    }finally{loading=false}
-  }
+  let active=false, distance=0, pending=0, current=-1;
+  let scene:ReturnType<typeof gallery>;
+  let unavailable=false;
   function draw(p:number){
-    const target=Math.round(phase(p,.015,.96)*(sheets*cells-1));
-    let closest=-1;
-    for(let i=0;i<frames.length;i++){
-      if(!frames[i])continue;
-      const frame=Math.min(i*cells+cells-1,Math.max(i*cells,target));
-      if(closest<0 || Math.abs(frame-target)<Math.abs(closest-target))closest=frame;
+    if(p===current)return;
+    current=p;
+    // On wide screens the marble entrance covers the gallery until the first scroll.
+    if(p===0 && matchMedia('(min-width:900px)').matches)return;
+    if(!scene && !unavailable){
+      scene=gallery(canvas);
+      unavailable=!scene;
+      canvas.hidden=!scene;
+      scene?.resize();
     }
-    if(closest<0 || current===closest)return;
-    const source=frames[Math.floor(closest/cells)]!;
-    const w=canvas.width,h=canvas.height;
-    const cell=closest%cells;
-    context!.drawImage(source,(cell%3)*w,Math.floor(cell/3)*h,w,h,0,0,w,h);
-    current=closest;
+    scene?.draw(phase(p,0,.98));
   }
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();
+    scene=undefined;
+    unavailable=true;
+    canvas.hidden=true;
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{
+    unavailable=false;
+    resize();
+  });
+  window.addEventListener('pagehide',()=>{
+    scene?.dispose();
+    scene=undefined;
+  });
   function update(){
     if(pending || !active)return;
     pending=requestAnimationFrame(()=>{
@@ -74,11 +62,19 @@ export function initPassage(){
     });
   }
   function resize(){
-    active=!failed && media.matches && hero.offsetHeight<=innerHeight+6;
+    active=media.matches && hero.offsetHeight<=innerHeight+6;
     track!.classList.toggle('running',active);
     distance=Math.max(1,track!.offsetHeight-hero.offsetHeight);
-    if(active){load();update()}
+    if(active){
+      canvas.hidden=!scene;
+      current=-1;
+      scene?.resize();
+      update();
+    }
     else{
+      canvas.hidden=true;
+      scene?.dispose();
+      scene=undefined;
       copy.inert=false;
       for(const key of ['--travel','--enter','--exit'])hero.style.removeProperty(key);
     }
@@ -91,7 +87,7 @@ export function initPassage(){
   resize();
 }
 
-// A case folder opens around its lower hinge while entering the viewport.
+// Keep the cover closed until the whole folder is in view on portrait screens.
 const folders=Array.from(document.querySelectorAll<HTMLElement>('.home #praktika .record'));
 if(folders.length && 'IntersectionObserver' in window){
   let pending=false;
@@ -103,7 +99,9 @@ if(folders.length && 'IntersectionObserver' in window){
       pending=false;
       const rects=Array.from(visible,node=>({node,rect:node.getBoundingClientRect()}));
       for(const {node,rect} of rects){
-        const t=clamp((innerHeight-rect.top-Math.min(rect.height*.46,innerHeight*.23))/Math.min(rect.height*.87,innerHeight*.48));
+        const start=Math.min(innerHeight*.55,Math.max(innerHeight*.45,innerHeight-rect.height));
+        const end=Math.max(innerHeight*.27,start-Math.min(innerHeight*.25,rect.height*.8));
+        const t=clamp((start-rect.top)/(start-end));
         node.style.setProperty('--fold',String(t*t*(3-2*t)));
         node.classList.add('fold');
       }

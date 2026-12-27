@@ -5,7 +5,7 @@
 .corridor,.inscriptions,.inscription,.sunlight{position:absolute;inset:0;pointer-events:none}
 .corridor{background:#0b1521;opacity:var(--enter);z-index:-1}
 .corridor :is(img,canvas){position:absolute;left:50%;height:105%;top:0;transform:translateX(-50%);width:auto;mask-image:linear-gradient(90deg,transparent,black 20% 80%,transparent)}
-.corridor canvas{opacity:var(--enter)}
+.corridor canvas{opacity:1}
 .corridor::after{content:'';position:absolute;inset:0;background:linear-gradient(#050f1ee8,transparent 58%,transparent 78%,#081523f2)}
 .sunlight{background:radial-gradient(ellipse 32% 36% at 50% calc(75% - var(--travel) * 19%),#ffc47680,transparent);mix-blend-mode:screen}
 .passage .frame,.passage .copy{opacity:calc(1 - var(--enter))}
@@ -29,7 +29,7 @@
  .passage .frame{display:none}
  .corridor{opacity:1}
  .corridor :is(img,canvas){width:100%;height:100%;object-fit:cover;object-position:50% 69%;mask-image:none}
- .corridor::after{background:linear-gradient(#071421d9 0%,#0a1422b3 30%,#06122244 54%,transparent 64% 79%,#071220ed 100%)}
+ .corridor::after{background:linear-gradient(#071421e6 0%,#091523c4 30%,#07142199 50%,transparent 65% 79%,#071220f7 100%)}
  .sunlight{background:radial-gradient(ellipse 55% 22% at 50% calc(74% - var(--travel) * 16%),#ffa844b5,transparent 85%)}
  .passage .copy{text-align:center}
  .copy .eyebrow,.copy .actions{justify-content:center}
@@ -47,13 +47,13 @@
 }
 @media(max-width:374px){.passage .copy .actions a:last-child{display:none}}
 .cover{display:none}
-.home #praktika .record{background:linear-gradient(to bottom,#e0d6bf,#fffdf7 22%);box-shadow:inset 0 0 0 1px #cec2ab;color:var(--ink);perspective:1150px}
+.home #praktika .record{background:linear-gradient(to bottom,#e0d6bf,#fffdf7 22%);box-shadow:inset 0 0 0 1px #cec2ab;color:var(--ink);perspective:1150px;overflow:clip;contain:paint}
 .home #praktika .record:nth-of-type(n){background-color:#f8f5ed;background-image:linear-gradient(to bottom,#e4dac3,#fffdf7 26%)}
 .home #praktika .record .index,.home #praktika .record span:last-child{color:#765122;border-color:#938575}
 .home #praktika .record p{color:#414c58}
 .home #praktika .record span:last-child::before{content:'Подробнее';margin-right:auto;font:650 15px Manrope}
 @media (prefers-reduced-motion:no-preference){
- .fold .cover{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:14px;z-index:1;padding:26px;text-align:center;pointer-events:none;background:linear-gradient(130deg,#263f52,#0b1723);color:var(--gold);transform-origin:bottom;transform:rotateX(calc(-94deg * var(--fold)));box-shadow:inset 0 0 0 1px #b99a6577;backface-visibility:hidden}
+ .home #praktika .record.fold .cover{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:14px;z-index:1;padding:26px;text-align:center;pointer-events:none;background:linear-gradient(130deg,#263f52,#0b1723);color:var(--gold);transform-origin:bottom;transform:rotateX(calc(90deg * var(--fold)));box-shadow:inset 0 0 0 1px #b99a6577;backface-visibility:hidden}
  .fold .cover::after{content:'';position:absolute;inset:33px 13px 15px;border:1px solid #e6c99750}
  .cover b{font-size:12px;letter-spacing:.18em;text-transform:uppercase}
  .cover em{font:italic 27px/1.1 var(--serif)}

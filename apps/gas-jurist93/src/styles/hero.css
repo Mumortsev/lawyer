@@ -152,7 +152,7 @@ body:has(.story) header details nav{background:var(--forest)}
 .cinema::after{content:'';display:block;height:135svh}
 .cinema .stage{position:sticky;top:0}
 .stage{
-  position:relative;isolation:isolate;display:grid;align-content:center;
+  position:relative;isolation:isolate;display:grid;align-content:center;overflow:clip;
   min-height:max(600px,calc(100svh - 94px));padding:48px calc((100% - var(--width))/2);
   background:var(--forest);color:white
 }
@@ -210,8 +210,8 @@ body:has(.story) header details nav{background:var(--forest)}
   .intro .action{margin:18px 0 0;padding:14px 22px}
   .intro .hint{font-size:12px;margin-top:9px}
   .calendar{grid-row:3;padding:10px 0 6px}
-  .garden{grid-row:2;inset:-10px 0 -94px}
-  .garden::after{background:linear-gradient(var(--forest),transparent 16%,transparent 60%,#102b29e8 83%,var(--forest) 99%)}
+  .garden{grid-row:2 / 3;inset:-10px 0 -58px}
+  .garden::after{background:linear-gradient(var(--forest),transparent 16%,transparent 63%,#102b29e8 88%,var(--forest) 99%)}
   .garden img{object-position:50% 46%}
   .dates{font-size:12px}
   .dates strong{font-size:clamp(18px,5vw,24px)}

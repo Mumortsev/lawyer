@@ -92,3 +92,32 @@ h2 { font: 38px var(--serif) }
   .topics { display: flex; flex-direction: column; align-items: stretch }
   .topics a { font-size: 20px }
 }
+main {overflow-wrap:anywhere}
+.intro,article,.catalog,.team,.consult,.contact {padding-block:clamp(38px,6vw,92px);border-bottom:1px solid var(--rule)}
+.intro h1{max-width:18em;margin-bottom:0;font-size:clamp(38px,5vw,76px)}
+.intro a+a{margin-left:10px}
+h2{font-size:clamp(32px,3.8vw,56px);line-height:1.13}
+h3{font:clamp(24px,2.2vw,34px)/1.2 var(--serif);margin:0 0 16px}
+.team,.record {display:grid;grid-template-columns:1fr 1.4fr 1.4fr;gap:40px}
+.team p,.record p,article .note{font-size:17px;line-height:1.65;max-width:45em;color:var(--muted)}
+.catalog h2,.consult h2{margin-bottom:36px}
+.record{grid-template-columns:15% 1fr 40px;display:grid;border-top:1px solid var(--rule);padding:32px 0;font-weight:450}
+.record:hover{text-decoration:none;background:#ece9df}
+.record span:last-child{font:26px sans-serif}
+.filters,footer,.contact{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center}
+.filters{margin-bottom:24px}
+[aria-current],article a,.more,.contact a,.consult a{text-decoration:underline;text-underline-offset:6px}
+.more{margin-top:24px}
+article{max-width:760px;margin:auto}
+article p,.consult p{max-width:100%;margin-bottom:24px}
+article h2{font-size:32px;margin:48px 0 20px}
+article .note{margin-top:32px}
+.contact,footer{justify-content:space-between}
+footer{padding:40px 5%;background:var(--ink);color:var(--paper)}
+footer :focus-visible{outline-color:var(--paper)}
+.consult details{display:block;border-top:1px solid var(--rule);padding:16px 0}
+.consult summary {display:flex;justify-content:space-between;font-size:20px}
+.consult summary::after{content:'+'}
+.consult details[open] summary::after{content:'−'}
+@media(max-width:899px){.team{grid-template-columns:1fr}.record{grid-template-columns:1fr 24px;gap:8px}.record span:first-child{display:none}.topics a{padding:8px 0}}
+@media(max-width:480px){header:has(details[open]){flex-direction:column}}

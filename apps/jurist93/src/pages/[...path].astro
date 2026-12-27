@@ -1,0 +1,131 @@
+---
+import '../styles/hero.css';
+import Entrance from '../components/Entrance.astro';
+
+const assets = import.meta.env.BASE_URL + 'assets/';
+import library from '../library.json';
+export function getStaticPaths() {
+  return [undefined,'uslugi','komanda','praktika','praktika/gazifikatsiya','praktika/dtp','stati','video','kontakty','pravovaya-informatsiya','404',...library.map(entry=>entry.path)].map(path=>({params:{path}}));
+}
+const base=import.meta.env.BASE_URL;
+const sections = [
+ ['uslugi','Направления'],['komanda','Команда'],['praktika','Практика'],['stati','Статьи'],['video','Видео'],['kontakty','Контакты']
+];
+const path=Astro.params.path ?? '';
+const group=path.split('/')[0];
+const item=library.find(e=>e.path===path);
+const heading=sections.find(([key])=>key===group)?.[1];
+const title=item?.title ?? (path==='404'?'Страница не найдена':path==='pravovaya-informatsiya'?'Правовая информация':heading ?? 'Юридическая помощь в Краснодаре');
+const link=(slug:string)=>base+slug+'/';
+const entries=(key:string)=>library.filter(e=>e.path.startsWith(key+'/'));
+const canonical=new URL(path?link(path):base,Astro.site);
+const demo=base!=='/';
+const description=item?.lead ?? title + '. Материалы юридической практики в Краснодарском крае.';
+const profiles=[
+ ['Гражданские споры','Юрист по гражданским делам помогает проверить договор, сформулировать требования и подготовиться к судебному разбирательству. В числе направлений — подключение газа и права потребителей.'],
+ ['Арбитражные дела','Юрист по экономическим спорам анализирует договоры между организациями, переписку и исполнение обязательств. В работе важны полномочия сторон и документы о приёмке.']
+];
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {(demo || path==='404') && <meta name="robots" content="noindex,nofollow" />}
+    <title>{title} — ЮРИСТ93</title>
+    <link rel="canonical" href={canonical}/>
+    <meta name="description" content={description}/>
+    <meta property="og:title" content={title}/><meta property="og:type" content={item?'article':'website'}/>
+    <meta property="og:url" content={canonical}/><meta property="og:description" content={description}/>
+    <meta property="og:image" content={new URL(assets+'facade.webp', Astro.site)}/>
+    <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:title,url:canonical})}/>
+    <link rel="icon" href="data:," />
+    {(path ? ['serif','manrope'] : ['serif', 'italic', 'manrope']).map(font =>
+      <link rel="preload" href={assets + font + '.woff2'} as="font" type="font/woff2" crossorigin />
+    )}
+    <style is:inline set:html={`
+      @font-face{font-family:Editorial;src:url("${assets}serif.woff2") format("woff2");font-display:swap}
+      @font-face{font-family:Editorial;font-style:italic;src:url("${assets}italic.woff2") format("woff2");font-display:swap}
+      @font-face{font-family:Manrope;src:url("${assets}manrope.woff2") format("woff2");font-weight:200 800;font-display:swap}
+    `}></style>
+    <script is:inline>
+      if (!location.hash && matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+          performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+        document.documentElement.classList.add('opening');
+        setTimeout(() => document.documentElement.classList.remove('opening'), 1800);
+      }
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main-content">К содержанию</a>
+    <div class="demo">Демонстрационная версия</div>
+    <header>
+      <a class="brand" href={base} aria-label="ЮРИСТ93, к началу">ЮРИСТ <i>93</i></a>
+      <nav aria-label="Разделы сайта">
+        {sections.map(([key,label]) => <a href={link(key)} aria-current={path===key?"page":undefined}>{label}</a>)}
+      </nav>
+      <details>
+        <summary>Меню <span></span></summary>
+        <nav aria-label="Мобильное меню">
+          {sections.map(([key,label]) => <a href={link(key)} aria-current={path===key?"page":undefined}>{label}</a>)}
+        </nav>
+      </details>
+    </header>
+    <main id="main-content">
+      {!path ? <>
+        <Entrance assets={assets} />
+        <div class="topics"><span>01 &nbsp; / &nbsp; Направления</span>
+          {entries('uslugi').map(e=><a href={link(e.path)}>{e.title}</a>)}
+        </div>
+      </> : <div class="intro">
+        <a href={base}>Главная</a>{item && <a href={link(group)}> / {heading}</a>}
+        <h1>{title}</h1>
+      </div>}
+      {(!path || path==='komanda') && <section class="team">
+        <h2>{path?'Кто поможет с вопросом':'Команда'}</h2>
+        {profiles.map(([name,copy])=><div><h3>{name}</h3><p>{copy}</p></div>)}
+      </section>}
+      {item ? <article>
+        <p>{item.lead}</p>
+        <h2>{group==='uslugi'?'Что подготовить':group==='praktika'?'На что обратить внимание':'Что стоит проверить'}</h2>
+        <p>{item.detail}</p>
+        {group==='praktika' && <p>Сведения приведены по публикации команды. Денежные выплаты и исполнение решения независимо не подтверждены.</p>}
+        <a href={item.url} rel="noreferrer">{group==='video'?'К публикации с видео':'Исходный материал'} на юрист93.рф ↗</a>
+        <p class="note">Разбор носит информационный характер. Применимость норм зависит от даты и обстоятельств дела.</p>
+      </article> : ['uslugi','praktika','stati','video'].filter(k=>path ? k===group : k!=='uslugi').map(k=>
+        <section class="catalog" id={k==='stati'?'latest-materials':k}>
+          {!path && <h2>{sections.find(s=>s[0]===k)?.[1]}</h2>}
+          {k==='praktika' && path && <div class="filters">
+            {['praktika','praktika/gazifikatsiya','praktika/dtp'].map((key,i)=>
+              <a href={link(key)} aria-current={path===key?'page':undefined}>{['Все темы','Газификация','ДТП'][i]}</a>)}
+          </div>}
+          {entries(k).filter(e=>path==='praktika/dtp'?e.path.includes('/dtp-'):path==='praktika/gazifikatsiya'?!e.path.includes('/dtp-'):true).slice(0,path?100:3).map((e,i)=>
+            <a class="record" href={link(e.path)}>
+              <span>{String(i+1).padStart(2,'0')}</span><div><h3>{e.title}</h3><p>{e.lead}</p></div><span>↗</span>
+            </a>)}
+          {!path && <a class="more" href={link(k)}>Весь раздел →</a>}
+        </section>)}
+      {path==='pravovaya-informatsiya' && <article><p>Это демонстрация сайта. Сведения о практике не гарантируют аналогичного результата. Перед принятием решения проверьте актуальную редакцию закона и документы по своему вопросу.</p><p>Выбор темы остаётся в текущей вкладке. Сайт не запрашивает контактные данные и не отправляет обращения. Внешние публикации открываются на другом сайте с собственными правилами.</p></article>}
+      {path==='404' && <p>Перейдите на главную или выберите раздел в меню.</p>}
+      {path==='kontakty' ? <section class="consult">
+        <h2>Как сформулировать вопрос</h2>
+        <p>Выберите тему для примера. В демоверсии обращения не отправляются.</p>
+        {entries('uslugi').map((e,i)=><details name="question"><summary>{e.title}</summary>
+          <p>{['У нас есть общие дети. Какие требования можно объединить в одном заявлении?','Срок из договора истёк. Как оценить предложение перенести дату подключения?','При покупке машины я подписал отдельное соглашение. Как проверить возможность отказа?'][i]}</p>
+          <a href={link(e.path)}>Что подготовить →</a></details>)}
+      </section> : <div class="contact"><h2>Есть вопрос по вашему делу?</h2><a href={link('kontakty')}>Обсудить ситуацию →</a></div>}
+    </main>
+    <footer><a href={base}>ЮРИСТ93</a><a href={link('pravovaya-informatsiya')}>Правовая информация</a>
+    {demo && <a href={base+'gas/'}>ГАЗ-ЮРИСТ93 ↗</a>}<small>Демонстрационная версия</small></footer>
+    <script>
+      const menu = document.querySelector('details')!;
+      menu.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          menu.open = false;
+          menu.querySelector('summary')?.focus();
+        }
+      });
+      menu.querySelector('nav')?.addEventListener('click', () => { menu.open = false; });
+    </script>
+  </body>
+</html>

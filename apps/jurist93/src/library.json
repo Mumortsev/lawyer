@@ -1,0 +1,275 @@
+[
+  {
+    "path": "stati/gaz-sroki-2026",
+    "title": "Просрочка подключения газа",
+    "lead": "Сначала найдите дату, от которой договор отсчитывает срок. Сопоставьте её с датой исполнения своей части обязательств.",
+    "detail": "Составьте хронологию уведомлений и приложите подтверждения отправки. Отдельно запишите, какие работы вам предлагают выполнить самостоятельно.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/narushenie-srokov-podklyucheniya-gaza-kak-podklyuchit-gaz-i-vzyskat-kompensaciyu-do-271000-rub/"
+  },
+  {
+    "path": "stati/to-gazovogo-oborudovaniya",
+    "title": "Обслуживание газового оборудования",
+    "lead": "Вопрос о техническом обслуживании зависит от того, идёт ли речь об оборудовании дома или квартиры. В публикации рассматриваются изменения с марта 2026 года.",
+    "detail": "Сверьте перечень оборудования, договор с обслуживающей организацией и действующую редакцию правил на дату обращения.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/izmeneniya-v-to-vdgo-i-vkgo-s-1-marta-2026-goda-yuridicheskij-razbor-fz-308/"
+  },
+  {
+    "path": "uslugi/rastorzhenie-braka",
+    "title": "Расторжение брака",
+    "lead": "Порядок расторжения брака зависит от согласия супругов и наличия общих несовершеннолетних детей. Споры о месте жительства ребёнка и разделе имущества требуют отдельной оценки.",
+    "detail": "Подготовьте сведения о регистрации брака, возрасте детей и тех вопросах, где договориться не удалось. Юрист поможет определить подсудность и составить заявление.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/rastorzhenie-braka-v-krasnodare/"
+  },
+  {
+    "path": "uslugi/gazifikatsiya",
+    "title": "Газификация дома",
+    "lead": "Срок подключения истёк, работы остановились или вам предлагают перенести дату? Сначала нужно установить границу работ каждой стороны.",
+    "detail": "Подготовьте договор, технические условия и переписку. На их основе можно оценить перспективы претензии, требования о подключении и выплат за просрочку.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/yurist-po-gazifikacii-v-krasnodarskom-krae/"
+  },
+  {
+    "path": "stati/etapy-prisoedineniya",
+    "title": "Этапы технологического присоединения",
+    "lead": "Заявка, выдача условий, заключение договора и фактическое подключение фиксируются разными документами. Дата заявки не всегда начинает отсчёт договорного срока.",
+    "detail": "Для каждого этапа укажите исполнителя, плановую и фактическую даты. Проверьте, где проходит граница участка.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/narusheniya-sroka-texnologicheskogo-prisoedineniya-doma-k-gazu/"
+  },
+  {
+    "path": "stati/zashchita-pri-prosrochke",
+    "title": "Претензия при нарушении срока",
+    "lead": "Обращение в антимонопольный орган и требование к исполнителю решают разные задачи. Уточните, хотите ли вы добиться выполнения работ, проверки нарушения или денежной компенсации.",
+    "detail": "В претензии перечислите неисполненные пункты договора и сохраните подтверждение её вручения. До подачи иска проверьте применимый порядок урегулирования.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/narushenie-srokov-gazifikacii-zashhita-v-sporax-po-texnologicheskomu-prisoedineniyu/"
+  },
+  {
+    "path": "stati/gaz-v-chastnom-dome",
+    "title": "Газ в частном доме",
+    "lead": "Если заявку оставили без движения, выясните её регистрационный номер и причину задержки. Если договор уже подписан, ориентируйтесь на его условия.",
+    "detail": "Сохраните ответ оператора и сведения о готовности дома. Для оценки ситуации полезны уведомления о препятствиях и даты их устранения.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/ne-podklyuchayut-gaz-k-chastnomu-domu-uznajte-chto-delat/"
+  },
+  {
+    "path": "uslugi/avtouslugi",
+    "title": "Дополнительные услуги при покупке авто",
+    "lead": "Вместе с договором купли-продажи можно подписать соглашение об услугах или опцион. От вида договора зависят основания отказа и адресат требования.",
+    "detail": "Соберите все подписанные экземпляры, документы об оплате и ответ на заявление об отказе. Проверьте, кто получил деньги и были ли реально оказаны услуги.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/kak-vernut-dengi-u-aura-avto-za-opcionnyj-dogovor/"
+  },
+  {
+    "path": "praktika/perenos-gazoprovoda",
+    "title": "Перенос газопровода",
+    "lead": "Как оценивать задержку переноса трубы, если работы закончены после обращения в суд?",
+    "detail": "В разборе важны цель договора и применимость потребительских норм. Завершение работ и ответственность за уже прошедшую задержку оцениваются отдельно.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/perenos-gazoprovoda-cherez-sud-vzyskali-364-tys-rub/"
+  },
+  {
+    "path": "video/razvod-2026",
+    "title": "Развод с детьми в 2026 году",
+    "lead": "Рассматривается обращение в суд при наличии общих несовершеннолетних детей.",
+    "detail": "Перед подготовкой заявления определите, есть ли спор о детях. Ссылка на видео в источнике расходится со встроенной записью, поэтому доступна сама публикация.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/razvod-rastorzhenie-braka-pri-nalichii-nesovershennoletnix-detej-v-2026-godu-instrukciya-na-7-minut/"
+  },
+  {
+    "path": "praktika/dtp-rabotodatel",
+    "title": "ДТП на работе",
+    "lead": "Кто отвечает за ущерб, если водитель управлял машиной работодателя?",
+    "detail": "Для разграничения ответственности важны трудовые отношения, обстоятельства поездки и подтверждение служебного задания. Сопоставьте выводы двух инстанций.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/otvetstvennost-rabotodatelya-za-dtp-kak-izbezhat-vyplat-voditelyu-na-primere-realnogo-dela/"
+  },
+  {
+    "path": "praktika/2-4608-2024",
+    "title": "Подключение до решения суда",
+    "lead": "Во время спора работы завершились. Как это влияет на первоначальные требования?",
+    "detail": "Проверьте акт подключения и от каких требований заявитель отказался. В обзорах расходятся сведения об обязанности выполнить работы, поэтому выводы об исполнении требуют проверки.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/neustojka-i-podklyuchenie-gaza-do-suda-delo-2-4608-2024/"
+  },
+  {
+    "path": "praktika/2-4029-2024",
+    "title": "Срок после вынесения решения",
+    "lead": "Как понять, с какого момента считать срок исполнения обязанности подключить дом?",
+    "detail": "Сравните резолютивную часть решения, отметку о вступлении в силу и дату акта подключения. Выдача листа сама по себе дату подключения не определяет.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/gazifikaciya-doma-cherez-sud-delo-2-4029-2024-85-tys-rub-kompensacii-i-bystroe-podklyuchenie/"
+  },
+  {
+    "path": "praktika/2-4131-2024",
+    "title": "Работы и денежное взыскание",
+    "lead": "Как проверить исполнение, если в деле есть денежные и неденежные требования?",
+    "detail": "Разделите документы на две группы. Акт касается работ, а назначение платежа помогает понять, какую часть денежного обязательства исполнили.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/gazovaya-kompaniya-ne-podklyuchala-gaz-vzyskali-271-tys-rub-i-zastavili-sdelat-podklyuchenie-delo-2-4131-2024/"
+  },
+  {
+    "path": "praktika/2-4363-2024",
+    "title": "После апелляции",
+    "lead": "Как проследить судьбу требований после рассмотрения жалобы?",
+    "detail": "Сопоставьте решение с апелляционным определением, затем проверьте содержание каждого исполнительного листа и относящиеся к нему платежи.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/kak-my-vzyskali-bolee-110-000-rublej-i-zastavili-ispolnitelya-vypolnit-podklyuchenie-delo-2-4363-2024/"
+  },
+  {
+    "path": "praktika/2-3907-2024",
+    "title": "Подключение для личных нужд",
+    "lead": "При каких условиях в споре о подключении применимы нормы о защите потребителя?",
+    "detail": "Имеют значение назначение дома, цель заказа и условия договора. Для оценки требований нужно также выяснить, когда исполнитель получил претензию.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/zashhita-prav-potrebitelya-po-povodu-podklyucheniya-gaza-delo-2-3907-2024/"
+  },
+  {
+    "path": "praktika/2-3648-2024",
+    "title": "Два договора на один дом",
+    "lead": "Как разделить ответственность за просрочку по двум соглашениям?",
+    "detail": "По каждому договору составьте отдельный календарь. Неустойку за прошлую просрочку следует отличать от начисления за неисполнение судебного решения.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/vzyskali-dostojnuyu-kompensaciyu-za-narushenie-srokov-podklyucheniya-k-gazu-delo-2-3648-2024/"
+  },
+  {
+    "path": "praktika/2-693-2024",
+    "title": "От претензии до акта",
+    "lead": "Как зафиксировать нарушение, если на претензию нет ответа?",
+    "detail": "Сохраните доказательства доставки. Сопоставьте перечень работ в договоре с тем, что впоследствии отражено в акте.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/ocherednoe-delo-o-neispolnenii-dogovora-texnologicheskogo-prisoedineniya-delo-2-693-2024/"
+  },
+  {
+    "path": "praktika/2-1883-2024",
+    "title": "Пересмотр размера неустойки",
+    "lead": "Какие даты имеют значение при обжаловании расчёта?",
+    "detail": "Проверьте начало и окончание спорного периода и основание изменения суммы. Платёжный документ имеет отдельное значение при оценке исполнения.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/kak-my-vzyskali-polnuyu-kompensaciyu-za-sryv-srokov-gazifikacii-doma-delo-2-1883-2024/"
+  },
+  {
+    "path": "praktika/2-2722-2023",
+    "title": "Обязанность подключить дом",
+    "lead": "Почему в одном деле рассматривают и проведение работ, и взыскание денег?",
+    "detail": "У требований разные цели. Для первого важен объём оставшихся работ, для второго — доказательства задержки и обоснованный расчёт.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/delo-protiv-ao-krasnodargorgaz-o-podklyuchenii-gaza-v-poselke-rossijskij/"
+  },
+  {
+    "path": "praktika/2-4390-2024",
+    "title": "Продление срока по соглашению",
+    "lead": "Меняет ли дополнительное соглашение оценку просрочки?",
+    "detail": "Проверьте дату подписания, первоначальное условие и допустимые пределы его изменения. Отдельно изучите позицию апелляции.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/ne-provodyat-gaz-est-reshenie-obrashhajtes-v-sud/"
+  },
+  {
+    "path": "praktika/srok-podklyucheniya",
+    "title": "Как подтвердить подключение",
+    "lead": "Можно ли установить дату исполнения только по фотографиям газопровода?",
+    "detail": "Фотографии помогают понять последовательность работ. Сопоставьте их с актом, уведомлениями и сведениями исполнительного производства.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/narushenie-srokov-podklyucheniya-spor-s-ao-krasnodargorgaz/"
+  },
+  {
+    "path": "video/dogazifikatsiya",
+    "title": "Социальная газификация",
+    "lead": "Что относится к догазификации и как подать заявку?",
+    "detail": "Проверьте границы участка и перечень работ за счёт собственника.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/socialnaya-gazifikaciya-kak-gazificirovat-dom-sovety-yurista-po-dogazifikacii-domovladenij/"
+  },
+  {
+    "path": "video/sroki-gaza",
+    "title": "Задержка подключения",
+    "lead": "Как потребителю зафиксировать пропуск срока?",
+    "detail": "Сравните договор и дату уведомления о готовности.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/narushenie-srokov-gazifikacii-chto-delat-potrebitelyu/"
+  },
+  {
+    "path": "video/vozvrat-avto",
+    "title": "Возврат автомобиля",
+    "lead": "Как описать обнаруженный недостаток при обращении к продавцу?",
+    "detail": "Сохраните акты диагностики, обращения в сервис и заказ-наряды.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/kak-vernut-nekachestvennyj-avtomobil-avtosalon-m4-v-g-krasnodare-obmanyvaet-potrebitelej/"
+  },
+  {
+    "path": "video/markirovka-reklamy",
+    "title": "Маркировка интернет-рекламы",
+    "lead": "Какие роли играют оператор рекламных данных и единый реестр?",
+    "detail": "Уточните, кто по договору передаёт сведения и получает идентификатор.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/markirovka-i-registraciya-internet-reklamy-shtrafy-za-internet-reklamu-chto-takoe-erir-i-ord/"
+  },
+  {
+    "path": "video/reklama-2023",
+    "title": "Ограничения рекламы",
+    "lead": "Архивный обзор требований 2023 года к содержанию рекламы.",
+    "detail": "Перед размещением проверьте действующие ограничения для конкретной площадки.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/federalnyj-zakon-o-reklame-zaprety-i-ogranicheniya-v-reklame-v-2023-godu/"
+  },
+  {
+    "path": "video/voprosy-o-razvode",
+    "title": "Вопросы о разводе",
+    "lead": "Что делать, когда второй супруг возражает против развода?",
+    "detail": "Отдельно сформулируйте вопросы о детях и содержании семьи.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/otvety-na-vashi-voprosy-pro-razvod-rastorzhenie-braka-v-sude/"
+  },
+  {
+    "path": "video/rodstvo",
+    "title": "Установление родства",
+    "lead": "Когда может понадобиться судебное подтверждение родства?",
+    "detail": "Проверьте возможность получить повторные документы и ответы архива.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/kak-ustanovit-yuridicheskij-fakt-rodstva-v-sudebnom-poryadke/"
+  },
+  {
+    "path": "video/otvetstvennost-direktora",
+    "title": "Ответственность директора",
+    "lead": "При каких обстоятельствах обсуждается личная ответственность руководителя по долгам компании?",
+    "detail": "Соберите сведения о принятых решениях, полномочиях и состоянии учёта.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/subsidiarnaya-otvetstvennost-direktora-firmy-eto-dolzhen-znat-kazhdyj-predprinimatel/"
+  },
+  {
+    "path": "video/razvod-arhiv",
+    "title": "Развод с детьми · архив",
+    "lead": "Предыдущая версия инструкции о судебной процедуре.",
+    "detail": "Перед обращением проверьте актуальные размеры пошлин и подсудность.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/razvod-rastorzhenie-braka-pri-nalichii-nesovershennoletnix-detej-instrukciya-na-5-minut/"
+  },
+  {
+    "path": "video/ado",
+    "title": "Аварийно-диспетчерское обеспечение",
+    "lead": "Разбор спора газораспределительной и обслуживающей организаций о заключении соглашения.",
+    "detail": "Сравните правила на момент спора и действующую редакцию.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/zastavili-gro-zaklyuchit-soglashenie-ob-ado-so-specializirovannoj-organizaciej-po-to-vdgo-vkgo/"
+  },
+  {
+    "path": "video/elektroenergiya",
+    "title": "Бездоговорное потребление",
+    "lead": "Как проверить основания претензии сетевой компании?",
+    "detail": "Изучите акт осмотра, сведения о присоединении и расчёт спорного периода.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/spor-po-bezdogovornomu-potrebleniyu-yurist-vs-rosseti-kuban-30/"
+  },
+  {
+    "path": "video/shou-shkola",
+    "title": "Услуги шоу-школы",
+    "lead": "Как определить, что именно обещала школа при заключении договора?",
+    "detail": "Сопоставьте программу, условия отказа и фактически проведённые занятия.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/shou-shkola-novyj-sposob-obmana-potrebitelej/"
+  },
+  {
+    "path": "video/sudebny-prikaz",
+    "title": "Отмена судебного приказа",
+    "lead": "Что проверить после получения копии приказа?",
+    "detail": "Отметьте дату получения и сохраните конверт для проверки процессуальных сроков.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/%F0%9F%94%A5-otmena-sudebnogo-prikaza-instrukciya-na-6-minut/"
+  },
+  {
+    "path": "video/raspiska",
+    "title": "Долг по расписке",
+    "lead": "Какие условия займа подтверждает расписка?",
+    "detail": "Проверьте дату передачи денег, срок возврата и частичные платежи.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/kak-vzyskat-dolg-po-raspiske/"
+  },
+  {
+    "path": "video/avtoyuristy",
+    "title": "Спор с автоюристами",
+    "lead": "Что учитывать при разногласиях о стоимости сопровождения?",
+    "detail": "Сравните перечень поручений с отчётом и подписанными актами.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/zashhita-ot-nedobrosovestnyx-avtoyuristov-v-belorechenskom-rajonnom-sude/"
+  },
+  {
+    "path": "video/alimenty",
+    "title": "Алименты на ребёнка",
+    "lead": "Как подготовиться к обсуждению формы взыскания алиментов?",
+    "detail": "Соберите сведения о расходах на ребёнка и регулярности доходов.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/vzyskanie-alimentov-na-rebenka/"
+  },
+  {
+    "path": "video/isk-2020",
+    "title": "Составление иска · архив",
+    "lead": "Структура заявления на примере инструкции 2020 года.",
+    "detail": "Уточните современные требования к приложениям и направлению копий участникам.",
+    "url": "https://xn--93-vlc5agg4f.xn--p1ai/kak-sostavit-iskovoe-zayavlenie-v-2020-godu/"
+  }
+]

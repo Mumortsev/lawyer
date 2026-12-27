@@ -1,0 +1,26 @@
+---
+import '../styles/hero.css';
+export function getStaticPaths(){ return ['privacy','consent','404'].map(legal=>({params:{legal}})) }
+const base=import.meta.env.BASE_URL;
+const page=Astro.params.legal;
+const title=page==='privacy'?'Политика обработки данных':page==='consent'?'Согласие на обработку данных':'Страница не найдена';
+const canonical=new URL(base+page+'/',Astro.site);
+---
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title} — ГАЗ-ЮРИСТ93</title>
+<meta name="description" content={title+' на демонстрационном сайте ГАЗ-ЮРИСТ93.'}/>
+{(base!=='/'||page==='404') && <meta name="robots" content="noindex,nofollow"/>}
+<link rel="canonical" href={canonical}/><meta property="og:title" content={title}/><meta property="og:url" content={canonical}/>
+<meta property="og:type" content="website"/><meta property="og:image" content={new URL(base+'assets/warm.webp',Astro.site)}/>
+<link rel="icon" href="data:,"/>
+<style is:inline set:html={`@font-face{font-family:Manrope;src:url("${base}assets/manrope.woff2");font-weight:200 800;font-display:swap}`}></style>
+</head><body>
+<div class="demo">Демонстрационная версия</div>
+<header><a class="brand" href={base}>ГАЗ-ЮРИСТ93</a></header>
+<main><h1>{title}</h1>
+{page==='privacy' ? <p>Пример разбора работает в браузере. Сайт не запрашивает телефон, не открывает файлы и не отправляет содержимое примера. Приложение не сохраняет выбор в базе данных или локальном хранилище. При открытии страниц хостинг GitHub Pages получает технические данные сетевого запроса.</p> : page==='consent' ? <p>Демонстрация не принимает персональные данные для консультации. Выбор ситуации и условного договора не является согласием на обработку данных или заключением договора. Реальные документы передавать не нужно.</p> : <p>Проверьте адрес или вернитесь к началу.</p>}
+<a class="action" href={base+'#documents'}>К разбору договора</a></main>
+<footer style="margin-top:80px"><a href={base+'privacy/'}>Политика</a><a href={base+'consent/'}>Согласие</a></footer>
+</body></html>

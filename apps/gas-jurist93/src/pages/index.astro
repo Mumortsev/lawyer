@@ -1,0 +1,102 @@
+---
+import House from '../components/House.astro';
+import '../styles/hero.css';
+const assets = import.meta.env.BASE_URL + 'assets/';
+const nav = [
+  ['situations', 'Ситуации'],
+  ['help', 'Помощь'],
+  ['steps', 'Порядок работы'],
+  ['results', 'Практика'],
+  ['faq', 'Вопросы'],
+  ['contacts', 'Связаться'],
+];
+const situations = [
+  ['late', 'Срок истёк', 'Сверьте срок в договоре с датой последнего ответа организации. Отметьте, какие работы ещё не выполнены.'],
+  ['postponed', 'Срок перенесли', 'Найдите первоначальный срок подключения, уведомления о переносе и подписанные дополнительные соглашения.'],
+  ['connected', 'Подключили позже', 'Сравните дату в договоре с датой фактического подключения. Сохраните акт и переписку с организацией.'],
+];
+const notes = [
+  ['documents', 'Что пригодится для разбора', 'Начните с договора о подключении. Если есть технические условия, уведомление о переносе срока или акт подключения, сверьте указанные в них даты.'],
+  ['help', 'Как может помочь юрист', 'Юрист проверит срок и условия договора, объяснит, какие требования можно предъявить и как оценить период просрочки.'],
+  ['steps', 'Порядок работы', 'Сначала изучают договор и обсуждают перспективы. После согласования условий юрист готовит претензию, при необходимости иск, и следит за исполнением решения.'],
+  ['results', 'Судебная практика', 'Решение суда устанавливает обязанность, а исполнительный лист позволяет добиваться исполнения. Фактическую выплату подтверждают отдельно.'],
+  ['faq', 'Дом уже подключили. Что проверить?', 'Даже после подключения имеет смысл сравнить срок из договора и дату в акте. Возможность предъявить требования зависит от обстоятельств.'],
+  ['contacts', 'Как начать разговор', 'Опишите, какой срок указан в договоре, что уже сделано и какой ответ вы получили. Такой вопрос поможет юристу понять ситуацию.'],
+];
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>ГАЗ-ЮРИСТ93 — споры о сроках подключения газа</title>
+    <meta name="description" content="Демонстрация разбора ситуации при задержке подключения газа в Краснодарском крае." />
+    <link rel="icon" href="data:," />
+    <link rel="preload" href={assets+'manrope.woff2'} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={`@font-face{font-family:Manrope;src:url("${assets}manrope.woff2") format("woff2");font-weight:200 800;font-display:swap}`}></style>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main-content">К содержанию</a>
+    <div class="demo">Демонстрационная версия</div>
+    <header>
+      <a class="brand" href="#top" aria-label="ГАЗ-ЮРИСТ93, к началу">
+        <svg width="35" height="35" viewBox="0 0 35 35" aria-hidden="true">
+          <path d="M2 32V13L17 2 32 13V32H19V20H26" fill="none" stroke="currentColor" stroke-width="3"/>
+        </svg>
+        ГАЗ-ЮРИСТ93
+      </a>
+      <nav aria-label="Разделы прототипа">
+        {nav.map(([key,label]) => <a href={'#'+key}>{label}</a>)}
+      </nav>
+      <details>
+        <summary>Меню <span></span></summary>
+        <nav aria-label="Мобильное меню">
+          {nav.map(([key,label]) => <a href={'#'+key}>{label}</a>)}
+        </nav>
+      </details>
+    </header>
+    <main id="main-content">
+      <section class="hero" aria-labelledby="heading">
+        <div class="copy">
+          <div class="region">Краснодарский край</div>
+          <h1 id="heading">Срок подключения газа прошёл?</h1>
+          <p>Разберём договор и объясним, как требовать подключения дома и&nbsp;выплаты за&nbsp;просрочку.</p>
+          <a class="action" href="#documents">Разобрать договор</a>
+          <p class="hint">В демоверсии документы остаются у вас.</p>
+        </div>
+        <House assets={assets} />
+      </section>
+      <nav id="situations" aria-label="Выберите ситуацию">
+        {situations.map(([key,label],i) =>
+          <a href={'#'+key}><span>0{i+1}</span>{label}</a>
+        )}
+      </nav>
+    </main>
+    <aside aria-label="Пояснение к прототипу">
+      {[...situations,...notes].map(([key,title,copy]) =>
+        <section id={key} tabindex="-1">
+          <h2>{title}</h2><p>{copy}</p>
+        </section>
+      )}
+      <div class="default">
+        <h2>С чего начать?</h2>
+        <p>Выберите свою ситуацию выше или перейдите к <a href="#documents">списку документов</a>. Дом на иллюстрации показывает этапы разбора. Результат зависит от обстоятельств дела.</p>
+      </div>
+      <div class="foot">
+        <span>Демонстрационная версия. Приёма обращений и файлов нет.</span>
+        <a href="#top">В начало ↑</a>
+      </div>
+    </aside>
+    <script>
+      const menu = document.querySelector('details')!;
+      menu.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          menu.open = false;
+          menu.querySelector('summary')?.focus();
+        }
+      });
+      menu.querySelector('nav')?.addEventListener('click', () => { menu.open = false; });
+    </script>
+  </body>
+</html>

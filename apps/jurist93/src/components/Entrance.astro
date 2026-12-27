@@ -1,0 +1,60 @@
+---
+interface Props { assets: string }
+const { assets } = Astro.props;
+---
+<section class="hero" aria-labelledby="heading">
+  <div class="copy">
+    <div class="eyebrow">Юридическая практика</div>
+    <h1 id="heading">Юридическая помощь <i>в Краснодаре</i></h1>
+    <p>Разбираем документы, готовим претензии и&nbsp;представляем ваши интересы в&nbsp;суде.</p>
+    <div class="actions">
+      <a class="primary" href="#contact">Обсудить ситуацию</a>
+      <a href="#practice">Судебная практика</a>
+    </div>
+  </div>
+  <div class="frame" aria-hidden="true">
+    <img src={assets+'facade.webp'} width="1560" height="1500"
+      srcset={assets+'facade-small.webp 780w, '+assets+'facade.webp 1560w'}
+      sizes="(max-width: 899px) 100vw, (max-width: 1440px) 45vw, 624px"
+      fetchpriority="high" alt="" />
+  </div>
+</section>
+<script>
+  const root = document.documentElement;
+  const photo = document.querySelector<HTMLImageElement>('.frame img')!;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  async function reveal() {
+    if (!root.classList.contains('opening')) return;
+    try {
+      const [{ gsap }] = await Promise.all([import('gsap'), photo.decode()]);
+      if (!root.classList.contains('opening') || motion.matches || scrollY > 0) return;
+
+      const small = matchMedia('(max-width: 899px)').matches;
+      const scene = gsap.context(() => {
+        const timeline = gsap.timeline({ onComplete: finish });
+        timeline.fromTo(photo, { clipPath: 'polygon(48% 0%, 51% 0%, 57% 100%, 46% 100%)' }, {
+          clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
+          duration: small ? 0.7 : 1.4, ease: 'power2.inOut',
+        });
+        if (!small) {
+          timeline.from('.copy h1, .copy p', {
+            y: 12, opacity: 0.85, stagger: 0.08, duration: 0.52, ease: 'power2.out',
+          }, 0);
+        }
+      });
+      function finish() {
+        scene.revert();
+        motion.removeEventListener('change', finish);
+        window.removeEventListener('pagehide', finish);
+        window.removeEventListener('orientationchange', finish);
+      }
+      motion.addEventListener('change', finish);
+      window.addEventListener('orientationchange', finish);
+      window.addEventListener('pagehide', finish);
+    } finally {
+      root.classList.remove('opening');
+    }
+  }
+  reveal().catch(() => root.classList.remove('opening'));
+</script>

@@ -1,0 +1,82 @@
+---
+interface Props { assets: string }
+const { assets } = Astro.props;
+---
+<figure class="scene" aria-hidden="true" data-cold={assets+'house.webp'}>
+  <script is:inline>
+    // The safe HTML state is the warm poster. Arm the blueprint before first paint.
+    const stage = document.currentScript.parentElement;
+    if (matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches &&
+        !navigator.connection?.saveData) {
+      stage.classList.add('starting');
+      setTimeout(() => stage.classList.remove('starting'), 3000);
+    }
+  </script>
+  <svg class="grid" viewBox="0 0 760 550" fill="none" stroke="currentColor">
+    <path d="M32 410 495 550M52 315 120 336M70 461 706 296M160 180 645 57M179 466V102H680V430M122 430H692" opacity=".45"/>
+    <path d="M87 383v14m-7-7h14m578-288h16m-8-8v16M173 102h12m-6-6v12M552 462h18m-9-9v18M90 190h16m-8-8v16" stroke-width="1.5"/>
+  </svg>
+  <img class="plan" width="760" height="550" src={assets+'plan.svg'} alt="" />
+  <img class="cold" width="1520" height="1100" alt="" />
+  <picture>
+    <source media="(max-width: 1023px)" srcset={assets+'poster.webp'} />
+    <img class="warm" width="1520" height="1100" src={assets+'warm.webp'} fetchpriority="high" alt="" />
+  </picture>
+  <svg class="route" viewBox="0 0 760 550" fill="none">
+    <path d="M3 476 111 447 226 499 253 491V408" pathLength="1" stroke="currentColor" stroke-linejoin="round" stroke-width="4" stroke-dasharray="1" />
+    <circle cx="253" cy="408" r="7" stroke="currentColor" stroke-width="4" fill="#102b29"/>
+  </svg>
+</figure>
+<script>
+  const scene = document.querySelector<HTMLElement>('.scene')!;
+  const warm = scene.querySelector<HTMLImageElement>('.warm')!;
+  const cold = scene.querySelector<HTMLImageElement>('.cold')!;
+  const media = matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
+  const connection = (navigator as Navigator & { connection?: { saveData: boolean } }).connection;
+  let cleanup: (() => void) | undefined;
+  let request = 0;
+
+  async function configure() {
+    cleanup?.();
+    cleanup = undefined;
+    const current = ++request;
+    if (!media.matches || connection?.saveData) {
+      scene.classList.remove('starting');
+      return;
+    }
+    cold.src = scene.dataset.cold!;
+    try {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+        import('gsap'), import('gsap/ScrollTrigger'), cold.decode(), warm.decode(),
+      ]);
+      if (current !== request || !media.matches) return;
+      gsap.registerPlugin(ScrollTrigger);
+      const ctx = gsap.context(() => {
+        const timeline = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            start: 0,
+            end: () => Math.min(innerHeight * 0.4, scene.offsetHeight * 0.57, Math.max(1, ScrollTrigger.maxScroll(window))),
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        });
+        timeline
+          .fromTo('.route path', { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: .3 }, .15)
+          .fromTo('.route circle', { opacity: 0 }, { opacity: 1, duration: .04 }, .41)
+          .fromTo('.plan', { opacity: 1 }, { opacity: 0, duration: .28 }, .45)
+          .fromTo(cold, { opacity: 0 }, { opacity: 1, duration: .35 }, .45)
+          .fromTo(warm, { opacity: 0 }, { opacity: 1, duration: .2 }, .8);
+      }, scene);
+      cleanup = () => ctx.revert();
+    } finally {
+      if (current === request) scene.classList.remove('starting');
+    }
+  }
+  function update() {
+    configure().catch(() => scene.classList.remove('starting'));
+  }
+  warm.addEventListener('error', () => scene.classList.add('fallback'));
+  media.addEventListener('change', update);
+  update();
+</script>

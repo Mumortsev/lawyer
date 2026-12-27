@@ -1,4 +1,5 @@
 ---
+import Mark from '../components/Mark.astro';
 import '../styles/hero.css';
 import Entrance from '../components/Entrance.astro';
 
@@ -49,18 +50,18 @@ const profiles=[
       @font-face{font-family:Manrope;src:url("${assets}manrope.woff2") format("woff2");font-weight:200 800;font-display:swap}
     `}></style>
     <script is:inline>
-      if (!location.hash && matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+      if (document.querySelector('link[href$="italic.woff2"]') && !location.hash && matchMedia('(prefers-reduced-motion: no-preference)').matches &&
           performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
         document.documentElement.classList.add('opening');
         setTimeout(() => document.documentElement.classList.remove('opening'), 1800);
       }
     </script>
   </head>
-  <body id="top">
+  <body id="top" class={path?"inner":"home"}>
     <a class="skip" href="#main-content">К содержанию</a>
-    <div class="demo">Демонстрационная версия</div>
+
     <header>
-      <a class="brand" href={base} aria-label="ЮРИСТ93, к началу">ЮРИСТ <i>93</i></a>
+      <a class="brand" href={base} aria-label="ЮРИСТ93, к началу"><Mark/>ЮРИСТ<i>93</i></a>
       <nav aria-label="Разделы сайта">
         {sections.map(([key,label]) => <a href={link(key)} aria-current={path===key?"page":undefined}>{label}</a>)}
       </nav>
@@ -74,15 +75,15 @@ const profiles=[
     <main id="main-content">
       {!path ? <>
         <Entrance assets={assets} />
-        <div class="topics"><span>01 &nbsp; / &nbsp; Направления</span>
-          {entries('uslugi').map(e=><a href={link(e.path)}>{e.title}</a>)}
+        <div class="topics" id="areas"><h2>Направления</h2>
+          {entries('uslugi').map((e,i)=><a href={link(e.path)}><small>0{i+1}</small>{e.title}</a>)}
         </div>
-      </> : <div class="intro">
-        <a href={base}>Главная</a>{item && <a href={link(group)}> / {heading}</a>}
+      </> : <div class="intro" style={"--marble:url("+assets+"marble.webp)"}>
+        <span class="demo">Демонстрационная версия</span><a href={base}>Главная</a>{item && <a href={link(group)}> / {heading}</a>}
         <h1>{title}</h1>
       </div>}
       {(!path || path==='komanda') && <section class="team">
-        <h2>{path?'Кто поможет с вопросом':'Команда'}</h2>
+        <img class="building" src={assets+"facade-small.webp"} width="780" height="750" loading="lazy" alt=""/><h2>{path?'Кто поможет с вопросом':'Команда'}</h2>
         {profiles.map(([name,copy])=><div><h3>{name}</h3><p>{copy}</p></div>)}
       </section>}
       {item ? <article>
@@ -101,7 +102,7 @@ const profiles=[
           </div>}
           {entries(k).filter(e=>path==='praktika/dtp'?e.path.includes('/dtp-'):path==='praktika/gazifikatsiya'?!e.path.includes('/dtp-'):true).slice(0,path?100:3).map((e,i)=>
             <a class="record" href={link(e.path)}>
-              <span>{String(i+1).padStart(2,'0')}</span><div><h3>{e.title}</h3><p>{e.lead}</p></div><span>↗</span>
+              <span>{!path && k==="praktika" && <Mark/>}{String(i+1).padStart(2,'0')}</span><div><h3>{e.title}</h3><p>{e.lead}</p></div><span><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 22 22 4M5 4H22V21"/></svg></span>
             </a>)}
           {!path && <a class="more" href={link(k)}>Весь раздел →</a>}
         </section>)}
@@ -115,7 +116,7 @@ const profiles=[
           <a href={link(e.path)}>Что подготовить →</a></details>)}
       </section> : <div class="contact"><h2>Есть вопрос по вашему делу?</h2><a href={link('kontakty')}>Обсудить ситуацию →</a></div>}
     </main>
-    <footer><a href={base}>ЮРИСТ93</a><a href={link('pravovaya-informatsiya')}>Правовая информация</a>
+    <footer><a class="brand" href={base}><Mark/>ЮРИСТ<i>93</i></a><a href={link('pravovaya-informatsiya')}>Правовая информация</a>
     {demo && <a href={base+'gas/'}>ГАЗ-ЮРИСТ93 ↗</a>}<small>Демонстрационная версия</small></footer>
     <script>
       const menu = document.querySelector('details')!;

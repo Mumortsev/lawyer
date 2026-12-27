@@ -54,13 +54,13 @@ const steps=[
   </head>
   <body id="top">
     <a class="skip" href="#main-content">К содержанию</a>
-    <div class="demo">Демонстрационная версия</div>
+
     <header>
       <a class="brand" href="#top" aria-label="ГАЗ-ЮРИСТ93, к началу">
         <svg width="35" height="35" viewBox="0 0 35 35" aria-hidden="true">
-          <path d="M2 32V13L17 2 32 13V32H19V20H26" fill="none" stroke="currentColor" stroke-width="3"/>
+          <path d="M3 28V14L17.5 2 32 14V28H22C34 21 20 15 18 10 20 18 5 19 14 28H3Z" fill="none" stroke="currentColor" stroke-width="3"/>
         </svg>
-        ГАЗ-ЮРИСТ93
+        <span>ГазЮрист<b>93</b></span>
       </a>
       <nav aria-label="Разделы сайта">
         {nav.map(([key,label]) => <a href={'#'+key}>{label}</a>)}
@@ -73,19 +73,24 @@ const steps=[
       </details>
     </header>
     <main id="main-content">
+      <svg class="terrain" viewBox="0 0 880 760" fill="none" aria-hidden="true">
+        {Array.from({length:42},(_,i)=><path d="M-50 630C90 510 173 811 298 492S570 473 618 256 885 434 1005 97" transform={'translate('+i*5+' '+(-i*11)+')'}/>)}
+      </svg>
       <section class="hero" aria-labelledby="heading">
         <div class="copy">
           <div class="region">Краснодарский край</div>
-          <h1 id="heading">Срок подключения газа прошёл?</h1>
+          <h1 id="heading">Не подключили<br/>газ <em>в срок?</em></h1>
           <p>Разберём договор и объясним, как требовать подключения дома и&nbsp;выплаты за&nbsp;просрочку.</p>
           <a class="action" href="#documents">Разобрать договор</a>
-          <p class="hint">В демоверсии документы остаются у вас.</p>
+          <p class="hint">Демонстрационная версия</p>
         </div>
         <House assets={assets} />
       </section>
       <nav id="situations" aria-label="Выберите ситуацию">
         {situations.map(([key,label],i) =>
-          <a href={'#'+key}><span>0{i+1}</span>{label}</a>
+          <a href={'#'+key}><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d={['M24 5a19 19 0 1 0 .01 0M24 11v14l10 5','M8 9h32v31H8ZM8 18h32M16 4v10M32 4v10M16 29h16m-6-6 6 6-6 6','M6 40V19L24 4l18 15v21H6ZM16 28l6 6 11-13'][i]}/>
+          </svg>{label}</a>
         )}
       </nav>
       <div class="answers">
@@ -119,7 +124,17 @@ const steps=[
         <h3>Обсудить судебную неустойку</h3><p>Проверить, можно ли просить суд назначить сумму за каждый день неисполнения решения.</p></div>
       </section>
     </div>
-    <section class="split" id="steps"><h2>Порядок работы</h2><div>
+    <section class="split" id="steps"><div class="journey"><h2>Порядок работы</h2>
+      <svg viewBox="0 0 410 175" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+        <g stroke="#96b4aa">
+          <path d="M8 135H404M310 135V76L350 38L390 76V135M300 77L350 29L400 77M322 87H341V108H322ZM357 135V87H378V135M134 98H215M230 58H313" />
+          <path d="M29 118V42H75L90 57V118ZM75 42V57H90M41 71H77M41 82H77M41 93H59"/>
+          <circle cx="169" cy="57" r="24"/><path d="M169 41V57L180 66M268 82V105M257 94H280M257 82H280L268 70Z"/>
+        </g>
+        <path class="flow" pathLength="1" d="M8 135H124V114Q124 106 132 106H208Q216 106 216 114V135H333V107"/>
+        <path class="window" d="M322 87H341V108H322Z"/>
+        {[60,123,178,268,333].map((x,i)=><circle cx={x} cy={i===2?106:135} r="5" fill="currentColor"/>)}
+      </svg></div><div>
       {steps.map(([label,copy],i)=><details name="steps" open={i===0}><summary>0{i+1}　{label}</summary><p>{copy}</p></details>)}
     </div></section>
     <div class="paper">

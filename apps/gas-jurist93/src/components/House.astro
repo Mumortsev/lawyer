@@ -2,81 +2,81 @@
 interface Props { assets: string }
 const { assets } = Astro.props;
 ---
-<figure class="scene" aria-hidden="true" data-cold={assets+'house.webp'}>
-  <script is:inline>
-    // The safe HTML state is the warm poster. Arm the blueprint before first paint.
-    const stage = document.currentScript.parentElement;
-    if (matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches &&
-        !navigator.connection?.saveData) {
-      stage.classList.add('starting');
-      setTimeout(() => stage.classList.remove('starting'), 3000);
-    }
-  </script>
-  <svg class="grid" viewBox="0 0 760 550" fill="none" stroke="currentColor">
-    <path d="M32 410 495 550M52 315 120 336M70 461 706 296M160 180 645 57M179 466V102H680V430M122 430H692" opacity=".45"/>
-    <path d="M87 383v14m-7-7h14m578-288h16m-8-8v16M173 102h12m-6-6v12M552 462h18m-9-9v18M90 190h16m-8-8v16" stroke-width="1.5"/>
+<figure class="scene" data-cold={assets+'house.webp'}>
+  <div class="model" aria-hidden="true">
+    <picture>
+      <source media="(max-width: 1023px)" srcset={assets+'poster.webp'} />
+      <img class="warm" width="1672" height="1210" src={assets+'warm.webp'} fetchpriority="high" alt="" />
+    </picture>
+    <img class="cold" width="1672" height="1210" alt="" />
+  </div>
+  <div class="drawing" aria-hidden="true">
+    <svg viewBox="0 0 760 550" fill="none" stroke="currentColor">
+      <path d="M4 429 744 238M21 289 480 540M78 172H679M120 92V459M391 62V507M640 134V491M54 368H687M201 469V222M42 326 549 193M63 360l439-115" opacity=".36"/>
+      <path d="M63 356 486 246 706 366 280 477ZM63 356v26l217 121 426-111v-26M280 477v26M120 161v22m-11-11h22M391 161v22m-11-11h22"/>
+    </svg>
+    <img class="plan" width="760" height="550" src={assets+'plan.svg'} alt="" />
+  </div>
+  <svg class="route" viewBox="0 0 760 550" fill="none" aria-hidden="true">
+    <path d="M8 477 157 439 230 479 294 463V368" pathLength="1" stroke="currentColor" stroke-linejoin="round" stroke-width="4" stroke-dasharray="1" />
+    <circle cx="294" cy="368" r="7" stroke="currentColor" stroke-width="4" fill="#faf8ef"/>
   </svg>
-  <img class="plan" width="760" height="550" src={assets+'plan.svg'} alt="" />
-  <img class="cold" width="1520" height="1100" alt="" />
-  <picture>
-    <source media="(max-width: 1023px)" srcset={assets+'poster.webp'} />
-    <img class="warm" width="1520" height="1100" src={assets+'warm.webp'} fetchpriority="high" alt="" />
-  </picture>
-  <svg class="route" viewBox="0 0 760 550" fill="none">
-    <path d="M3 476 111 447 226 499 253 491V408" pathLength="1" stroke="currentColor" stroke-linejoin="round" stroke-width="4" stroke-dasharray="1" />
-    <circle cx="253" cy="408" r="7" stroke="currentColor" stroke-width="4" fill="#102b29"/>
-  </svg>
+  <div class="rail" aria-hidden="true"><span></span></div>
+  <input class="compare" type="range" min="0" max="100" value="33" aria-label="Сравнить чертёж и дом" hidden />
+  <figcaption hidden>Чертёж <span>↔</span> Дом</figcaption>
 </figure>
 <script>
   const scene = document.querySelector<HTMLElement>('.scene')!;
   const warm = scene.querySelector<HTMLImageElement>('.warm')!;
   const cold = scene.querySelector<HTMLImageElement>('.cold')!;
-  const media = matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
-  const connection = (navigator as Navigator & { connection?: { saveData: boolean } }).connection;
-  let cleanup: (() => void) | undefined;
-  let request = 0;
-
+  const control = scene.querySelector<HTMLInputElement>('.compare')!;
+  const caption = scene.querySelector('figcaption')!;
+  let manual = false;
+  function compare(value:number) {
+    scene.style.setProperty('--split', value+'%');
+    control.value = String(Math.round(value));
+    control.setAttribute('aria-valuetext', 'Чертёж '+control.value+'%, дом '+(100-Number(control.value))+'%');
+  }
+  function enable() {
+    if(!warm.naturalWidth) return;
+    control.hidden = caption.hidden = false;
+    scene.classList.add('ready');
+    compare(33);
+  }
+  if(warm.complete) enable();
+  else warm.addEventListener('load',enable,{once:true});
+  control.addEventListener('input',()=>{
+    manual = true;
+    compare(control.valueAsNumber);
+  });
+  warm.addEventListener('error',()=>scene.classList.add('fallback'));
+  const media=matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)');
+  let cleanup:(()=>void)|undefined;
+  let request=0;
   async function configure() {
     cleanup?.();
-    cleanup = undefined;
-    const current = ++request;
-    if (!media.matches || connection?.saveData) {
-      scene.classList.remove('starting');
-      return;
-    }
-    cold.src = scene.dataset.cold!;
-    try {
-      const [{ gsap }, { ScrollTrigger }] = await Promise.all([
-        import('gsap'), import('gsap/ScrollTrigger'), cold.decode(), warm.decode(),
-      ]);
-      if (current !== request || !media.matches) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const ctx = gsap.context(() => {
-        const timeline = gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: {
-            start: 0,
-            end: () => Math.min(innerHeight * 0.4, scene.offsetHeight * 0.57, Math.max(1, ScrollTrigger.maxScroll(window))),
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        });
-        timeline
-          .fromTo('.route path', { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: .3 }, .15)
-          .fromTo('.route circle', { opacity: 0 }, { opacity: 1, duration: .04 }, .41)
-          .fromTo('.plan', { opacity: 1 }, { opacity: 0, duration: .28 }, .45)
-          .fromTo(cold, { opacity: 0 }, { opacity: 1, duration: .35 }, .45)
-          .fromTo(warm, { opacity: 0 }, { opacity: 1, duration: .2 }, .8);
-      }, scene);
-      cleanup = () => ctx.revert();
-    } finally {
-      if (current === request) scene.classList.remove('starting');
-    }
+    const current=++request;
+    if(!manual) compare(33);
+    if(!media.matches || (navigator as Navigator & {connection?:{saveData:boolean}}).connection?.saveData) return;
+    cold.src=scene.dataset.cold!;
+    const [{gsap},{ScrollTrigger}]=await Promise.all([import('gsap'),import('gsap/ScrollTrigger'),cold.decode(),warm.decode()]);
+    if(current!==request) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx=gsap.context(()=>{
+      const state={split:33};
+      gsap.timeline({
+        defaults:{ease:'none'},
+        scrollTrigger:{start:0,end:()=>document.querySelector("header")!.offsetHeight+scene.offsetHeight*.1,scrub:true,invalidateOnRefresh:true}
+      })
+        .fromTo('.route path',{attr:{'stroke-dashoffset':1}},{attr:{'stroke-dashoffset':0},duration:.3},.15)
+        .fromTo('.route circle',{opacity:0},{opacity:1,duration:.04},.41)
+        .to(state,{split:0,duration:.40,onUpdate:()=>{if(!manual && document.activeElement!==control)compare(state.split)}},.35)
+        .fromTo(cold,{opacity:0},{opacity:1,duration:.35},.45)
+        .to(cold,{opacity:0,duration:.2},.8);
+    },scene);
+    cleanup=()=>ctx.revert();
   }
-  function update() {
-    configure().catch(() => scene.classList.remove('starting'));
-  }
-  warm.addEventListener('error', () => scene.classList.add('fallback'));
-  media.addEventListener('change', update);
+  function update(){configure().catch(()=>{cold.style.opacity='0'})}
+  media.addEventListener('change',update);
   update();
 </script>

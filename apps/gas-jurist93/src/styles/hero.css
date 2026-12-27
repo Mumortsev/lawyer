@@ -1,11 +1,11 @@
 :root {
   --forest: #102b29;
-  --milk: #f2f1eb;
-  --gold: #d9ac54;
+  --milk: #f6f6f0;
+  --gold: #ffb264; --ember:#be420d;
   --steel: #527477;
   --soft: #b7ccc5;
   --line: #38534f;
-  --width: min(90%,1296px);
+  --width: min(89%,1520px);
   font: 450 16px/1.5 Manrope, sans-serif;
   color: var(--milk);
   background: var(--forest);
@@ -23,8 +23,8 @@ a:hover { text-decoration: underline; text-underline-offset: 6px }
 .skip:focus { top: 8px }
 .demo { text-align: center; font-size: 14px; padding: 6px; background: #1d403d }
 header { min-height: 94px; display: flex; align-items: center; border-bottom: 1px solid var(--line) }
-.brand { font-size: 24px; font-weight: 800; gap: 10px; white-space: nowrap; margin-right: clamp(42px,6.2vw,90px) }
-.brand svg { color: var(--gold) }
+.brand { letter-spacing:-.04em;font-size: 26px; font-weight: 800; gap: 10px; white-space: nowrap; margin-right: clamp(42px,6.2vw,90px) }
+.brand b,.brand svg { color: var(--ember) }
 nav { display: flex; flex: 1; gap: clamp(20px,2.7vw,40px) }
 header nav a:last-child { margin-left: auto; font-size: 17px; font-weight: 700 }
 :where(header nav a:last-child,.action,#situations a)::after {
@@ -33,87 +33,100 @@ header nav a:last-child { margin-left: auto; font-size: 17px; font-weight: 700 }
   transform: rotate(-45deg); margin-left: 14px;
 }
 details { display: none }
-.hero {
-  display: grid; grid-template-columns: 49% 51%;
-  min-height: clamp(550px,46vw,660px); align-items: center;
+body{background:var(--milk);color:var(--forest)}
+header,main{position:relative;isolation:isolate}
+header{border-color:#17363530;z-index:2}
+header nav{font-size:clamp(14px,1.08vw,18px)}
+header nav a:last-child{font-size:inherit;background:var(--forest);color:white;padding:13px 23px;border-radius:44px}
+header nav a:last-child:after{width:16px;height:16px}
+main{position:static}
+body:has(.hero){position:relative;isolation:isolate}
+.terrain{position:absolute;top:0;right:0;width:min(75vw,1360px);z-index:-1;stroke:#335b501c;stroke-width:.9;mask-image:linear-gradient(90deg,transparent,#000 60%)}
+.hero{display:grid;grid-template-columns:44% 56%;align-items:center;min-height:max(min(39.4vw,672px) + 64px,clamp(560px,calc(100svh - 208px),56vw))}
+.copy{z-index:1;position:relative;margin-block:48px;pointer-events:none}
+.copy>*{pointer-events:auto;width:fit-content}
+.region{font-size:clamp(11px,.9vw,15px);font-weight:750;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.region:before{content:'';width:12px;height:12px;border:2px solid var(--ember);border-radius:50% 50% 0 50%;transform:rotate(45deg);background:radial-gradient(circle,var(--ember) 2px,transparent 3px)}
+h1{font-size:clamp(42px,5.15vw,92px);line-height:1.05;letter-spacing:-.066em;margin:.45em 0 .46em -.05em;font-weight:750}
+h1 em{font-style:normal;color:var(--ember)}
+.copy p{font-size:clamp(17px,1.4vw,24px);max-width:22em;color:#334b46}
+.action{display:inline-flex;align-items:center;background:var(--ember);color:white;border-radius:60px;gap:18px;padding:19px 29px;margin-top:36px;font-size:clamp(16px,1.2vw,22px);font-weight:700}
+.action:hover{background:#913708;text-decoration:none}
+.action:after{transform:none;background:currentColor}
+.copy .hint{font-size:13px;color:#53635c;margin-top:17px}
+.scene{width:109%;margin-left:-2%;aspect-ratio:760/550;position:relative;isolation:isolate}
+.scene :is(svg,img,.drawing,.model,.rail,.compare){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.model{filter:drop-shadow(6px 28px 18px #394a3a33)}
+.drawing,.cold,.rail{opacity:0}
+.drawing{color:#46645f}
+.plan{transform:scale(.67544)}
+.ready .drawing,.fallback .drawing,.ready .rail{opacity:1}
+.ready .drawing{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.ready .model{clip-path:inset(0 0 0 var(--split))}
+.scene .route{color:#ef691a}
+.scene .rail{width:2px;left:var(--split);background:linear-gradient(transparent,#b54714 14%,#b54714 87%,transparent)}
+.rail span{position:absolute;width:50px;aspect-ratio:1;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ember);border:2px solid white;border-radius:50%;box-shadow:0 5px 17px #41382545}
+.rail span:before,.rail span:after{content:'';position:absolute;top:18px;left:12px;border:solid white;border-width:0 0 2px 2px;transform:rotate(45deg);width:8px;height:8px}
+.rail span:after{left:24px;transform:rotate(-135deg)}
+.scene .compare{width:calc(100% + 16px);left:-8px;opacity:0;margin:0;cursor:ew-resize;pointer-events:auto;touch-action:pan-y}
+.scene:has(:focus-visible) .rail span{outline:3px solid var(--forest);outline-offset:4px}
+figcaption{position:absolute;bottom:-15px;width:100%;text-align:center;font-size:13px;font-weight:700;pointer-events:none}
+figcaption span{padding-inline:12px;color:var(--ember)}
+#situations{background:var(--forest);color:var(--milk);box-shadow:0 0 0 100vmax var(--forest);clip-path:inset(0 -100vmax);padding:32px 0;gap:0}
+#situations a{flex:1;gap:1.3vw;font-size:clamp(17px,1.45vw,24px);letter-spacing:-.03em;min-height:52px}
+#situations a+a{border-left:1px solid var(--steel);padding-left:3vw}
+#situations a:not(:last-child){padding-right:3vw}
+#situations a:after{margin-left:auto}
+#situations svg{color:var(--gold);flex:none}
+:focus-visible{outline-color:var(--ember)}
+@media(min-width:1024px) and (prefers-reduced-motion:no-preference){
+ .scene{position:sticky;top:0;align-self:start;margin-top:max(12px,calc((min(100svh - 208px,56vw) - min(39.4vw,672px))/2))}
 }
-.copy { z-index: 1; margin-block: 48px }
-.region { color: var(--soft); font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase }
-.region::before { content: ''; display: inline-block; vertical-align: middle; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); margin-right: 14px }
-h1 { margin: 42px 0 54px -.04em; font-weight: 700; font-size: clamp(44px,4.375vw,65px); letter-spacing: -.025em; line-height: 1.24 }
-.copy p { font-size: clamp(18px,1.48vw,21px); max-width: 23em }
-.action { margin-top: 48px; background: var(--gold); color: var(--forest); border-radius: 9px; font-size: 17px; font-weight: 700; padding: 15px 22px; gap: 16px }
-.action::after { transform: none; background: var(--forest) }
-.action:hover { background: #ecc275; text-decoration: none }
-@media (prefers-reduced-motion: no-preference) {
-  .action::after { transition: translate .16s }
-  .action:hover::after { translate: 3px }
+@media(prefers-reduced-motion:no-preference){
+ .action,.action:after,#situations a:after{transition:transform .3s,background-color .3s}
+ .action:hover:after{transform:translateX(5px)}
+ #situations a:hover:after{transform:translate(4px,-4px) rotate(-45deg)}
+ .scene.ready{animation:build 1s cubic-bezier(.16,.8,.3,1)}
+ @keyframes build{from{transform:translateY(18px);opacity:.7}}
 }
-.copy .hint { margin-top: 24px; font-size: 16px; color: var(--soft); max-width: none }
-.scene {
-  width: 108%; aspect-ratio: 760/550; position: relative; isolation: isolate;
-  background: radial-gradient(circle,#3c5a54 .85px,transparent 1px) center / 26px 26px;
+@media(max-width:1150px){
+ header{min-height:76px}
+ .brand{margin-right:auto}
+ header>nav{display:none}
+ details{display:block}
+ summary{list-style:none;gap:16px}
+ summary::-webkit-details-marker{display:none}
+ summary span{width:28px;height:2px;background:currentColor;box-shadow:0 7px}
+ details nav{position:absolute;top:100%;background:var(--milk);inset-inline:0;flex-direction:column;padding:16px;gap:4px;box-shadow:0 16px 22px #102b291a}
+ details nav a:last-child{margin-left:0}
+ #situations svg{width:32px}
 }
-.scene :is(svg,img) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
-.grid { color: var(--steel) }
-.route { color: var(--gold) }
-.cold, .plan, .starting .warm, .starting .route, .fallback .warm { opacity: 0 }
-.starting .plan, .fallback .plan { opacity: 1 }
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .scene { position: sticky; top: 0; align-self: start; margin-top: 36px }
-}
-#situations { padding-block: 32px; border-top: 1px solid var(--line) }
-#situations a { flex: 1; gap: 24px; font-size: clamp(18px,1.6vw,23px) }
-#situations a::after { margin-left: auto }
-#situations span { color: var(--gold); font-size: 16px; font-weight: 700 }
-aside { min-height: max(420px, 48svh); padding: 72px calc((100% - var(--width))/2); background: var(--milk); color: var(--forest) }
-aside section { display: none }
-aside section:target { display: block }
-aside:has(:target) .default { display: none }
-aside :focus-visible { outline-color: var(--forest) }
-aside h2 { font-size: clamp(28px,3vw,44px); line-height: 1.2; margin-bottom: 24px }
-aside p { font-size: 19px; max-width: 44em }
-aside a { text-decoration: underline; text-underline-offset: 4px }
-aside p a { display: inline }
-.foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 52px; border-top: 1px solid var(--steel); padding-top: 24px }
-@media (max-width: 1150px) {
-  header { min-height: 76px }
-  .brand { margin-right: auto }
-  header > nav { display: none }
-  details { display: block }
-  summary { list-style: none; gap: 16px }
-  summary::-webkit-details-marker { display: none }
-  summary span { width: 32px; height: 2px; background: currentColor; box-shadow: 0 -7px, 0 7px }
-  header:has(details[open]) { align-items: flex-start; padding-top: 12px }
-  details nav { flex-direction: column; padding: 16px 0; gap: 4px }
-  details nav a:last-child { margin-left: 0 }
-}
-@media (max-width: 1023px) {
-  :root { --width: min(calc(100% - 40px),640px) }
-  .demo { padding: 5px; font-size: 13px }
-  header { min-height: 66px }
-  .brand { font-size: clamp(15px,4.6vw,21px); gap: 6px }
-  .brand svg { width: 26px }
-  .hero { display: block }
-  .copy { margin-block: 28px 14px }
-  .region { font-size: 13px }
-  h1 { margin-block: 24px 32px; font-size: clamp(27px,8.94vw,58px) }
-  .copy p { font-size: 17px }
-  .action { width: 100%; margin-top: 25px; justify-content: space-between }
-  .copy .hint { margin-top: 12px; font-size: 15px }
-  .scene { width: calc(100% + 40px); margin-inline: -20px; background-size: 17px 17px }
-  #situations { flex-direction: column; gap: 0; padding: 10px 0 }
-  #situations a { min-height: 60px }
-  .foot { align-items: flex-start; flex-direction: column }
-  aside { padding-block: 40px }
-  aside p { font-size: 17px }
+@media(max-width:1023px){
+ :root{--width:min(89%,680px)}
+ header{min-height:72px}
+ .brand{font-size:21px;gap:7px}
+ .brand svg{width:29px}
+ .hero{display:block}
+ .copy{margin-block:34px 0}
+ .region{font-size:11px}
+ h1{font-size:clamp(34px,10.9vw,72px)}
+ .copy p{font-size:16px}
+ .action{margin-top:22px;padding:15px 24px;font-size:15px}
+ .copy .hint{font-size:12px;margin-top:10px}
+ .scene{width:104%;margin:6px -2% 44px}
+ .rail span{scale:.9;transform-origin:0 0}
+ .terrain{width:100%;top:340px}
+ #situations{flex-direction:column;gap:0;padding-block:10px}
+ #situations a,#situations a+a{min-height:72px;gap:18px;padding:0;border:0}
+ #situations a+a{border-top:1px solid var(--steel)}
+ #situations a:not(:last-child){padding-right:0}
 }
 .paper{background:var(--milk);color:var(--forest)}
 .paper :focus-visible{outline-color:var(--forest)}
 .paper section,body>section,footer,.answers section{width:var(--width);margin:auto;padding-block:clamp(54px,7vw,110px);border-top:1px solid var(--steel)}
 .answers section{display:none;width:100%}
 .answers section:target{display:block}
-.answers a{color:var(--gold);margin-top:24px}
+.answers a{color:var(--ember);margin-top:24px}
 .split,.trio{display:grid;grid-template-columns:5fr 7fr;gap:6vw}
 .trio{grid-template-columns:repeat(3,1fr);gap:4vw;margin-block:48px}
 .trio div{border-top:2px solid var(--steel);padding-top:28px}
@@ -124,7 +137,7 @@ p+h3{margin-top:36px}
 small{display:block;font-weight:700;letter-spacing:.08em;margin-bottom:32px}
 section:not(.hero) p,li{font-size:clamp(17px,1.4vw,20px);line-height:1.6;max-width:60ch}
 li{margin-block:14px}
-.example{background:#e0e7df;padding:clamp(20px,3vw,46px);border-radius:14px}
+.example{background:#e2eae0;padding:clamp(20px,3vw,46px);border-radius:24px}
 fieldset{border:0;padding:0;margin:24px 0}
 legend{font-weight:700}
 label{display:flex;align-items:center;gap:14px;min-height:48px;cursor:pointer;font-size:18px}
@@ -145,4 +158,32 @@ section details p{padding:16px 0}
 footer{display:flex;align-items:center;gap:12px 30px;flex-wrap:wrap;padding-block:32px}
 footer span{margin-right:auto;color:var(--soft)}
 @media(max-width:900px){.split,.trio{grid-template-columns:minmax(0,1fr);gap:28px}}
-@media(max-width:480px){header:has(details[open]){flex-direction:column}}
+body>#steps,body>#contacts,footer{background:var(--forest);color:var(--milk);width:100%;padding-inline:calc((100% - var(--width))/2)}
+#steps :focus-visible,footer :focus-visible,#contacts :focus-visible,#situations :focus-visible{outline-color:var(--gold)}
+#contacts .action{background:var(--gold);color:var(--forest)}
+#steps summary:after,#faq summary:after{font:30px Manrope}
+#steps details[open] summary,#faq details[open] summary{color:var(--gold)}
+#faq details[open] summary{color:var(--ember)}
+#documents small,#results small{color:var(--ember)}
+#help>div,#team>div{padding-left:26px;border-left:2px solid var(--ember)}
+#documents ::marker{color:var(--ember)}
+.trio div{border-color:var(--ember)}
+.trio h3{font-size:clamp(21px,1.85vw,30px)}
+@media(min-width:1024px){.split>h2{position:sticky;top:40px;align-self:start}}
+.journey svg{display:block;width:min(100%,450px);color:var(--gold)}
+.flow{stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1}
+#steps:has(details:nth-child(1)[open]) .flow{stroke-dashoffset:.86}
+#steps:has(details:nth-child(2)[open]) .flow{stroke-dashoffset:.71}
+#steps:has(details:nth-child(3)[open]) .flow{stroke-dashoffset:.48}
+#steps:has(details:nth-child(4)[open]) .flow{stroke-dashoffset:.25}
+#steps:has(details:nth-child(5)[open]) .flow{stroke-dashoffset:0}
+.window{fill:transparent}
+#steps:has(details:nth-child(5)[open]) .window{fill:var(--gold);filter:drop-shadow(0 0 9px #ffad38)}
+@media(prefers-reduced-motion:no-preference){
+ .flow{transition:stroke-dashoffset .68s cubic-bezier(.2,.67,.4,1)}
+ .window{transition:fill .45s .22s}
+ section details[open] p{animation:expand .38s ease-out}
+ @keyframes expand{from{opacity:.2;transform:translateY(8px)}}
+}
+@media(max-width:900px){.journey svg{width:82%;margin:auto}}
+@media(max-width:1023px){.terrain{mask-image:linear-gradient(transparent,#000 36%)}}

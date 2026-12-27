@@ -1,4 +1,4 @@
-"""Stage 03: test built pages on separate HTTP roots, without a public server."""
+"""Hero interactions: test built pages on separate HTTP roots, without a public server."""
 import functools
 import gzip
 import json
@@ -44,7 +44,7 @@ def layout(page):
         [...document.images].every(img => !img.currentSrc || (img.complete && img.naturalWidth))""")
     assert page.locator("h1").is_visible()
     if "/lawyer/" in page.url: assert page.locator('meta[name=robots]').get_attribute("content").startswith("noindex")
-    assert page.locator("form,input:not([type=radio]):not([type=checkbox]),iframe").count() == 0
+    assert page.locator("form,input:not([type=range]):not([type=radio]):not([type=checkbox]),iframe").count() == 0
 
 
 def scroll(page, y):
@@ -105,7 +105,7 @@ def exercise(browser, site, url, root, size, mode):
             assert opacity(".warm") == 1 and opacity(".cold") == 0
             assert not any(p.endswith("house.webp") or "ScrollTrigger" in p for p in paths)
         else:
-            assert opacity(".plan") == 1 and opacity(".warm") == 0
+            assert opacity(".plan") == 1 and opacity(".warm") == 1 and page.locator(".compare").input_value() == "33"
     else:
         assert page.locator(".frame img").evaluate("el => getComputedStyle(el).clipPath") == "none"
     if still:
@@ -124,8 +124,8 @@ def exercise(browser, site, url, root, size, mode):
     if w in (390, 1440):
         page.screenshot(path=OUT / (name + ".png"))
     if gas and not still and w >= 1024:
-        end = page.evaluate("""() => Math.min(innerHeight * .4, document.querySelector('.scene').offsetHeight * .57,
-                                              document.documentElement.scrollHeight - innerHeight)""")
+        end = page.evaluate("""() => document.querySelector('header').offsetHeight +
+                                  document.querySelector('.scene').offsetHeight * .1""")
         for fraction in (.3, .64, .79, 1):
             scroll(page, round(end * fraction) + 1)
             if fraction == .3:
@@ -134,13 +134,13 @@ def exercise(browser, site, url, root, size, mode):
             if fraction == .64:
                 assert 0 < opacity(".cold") < 1
             if fraction == .79:
-                assert opacity(".cold") > .9 and opacity(".warm") == 0
+                assert opacity(".cold") > .9 and page.locator(".compare").input_value() == "0"
             if w == 1440:
                 page.screenshot(path=OUT / f"{name}-{int(fraction*100)}.png")
-        assert opacity(".warm") > .97
+        assert opacity(".warm") > .97 and opacity(".cold") < .03
         assert page.locator(".scene").evaluate("e => e.getBoundingClientRect().top + e.offsetHeight * .11 >= 0")
         scroll(page, 0)
-        assert opacity(".plan") == 1
+        assert opacity(".plan") == 1 and page.locator(".compare").input_value() == "33"
     if mode == "normal":
         page.mouse.wheel(0, page.evaluate("document.documentElement.scrollHeight"))
         page.wait_for_timeout(250)
@@ -182,7 +182,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"))
         print("Chromium", browser.version)
-        for site in SITES:
+        for site in reversed(SITES):
             with serve(site, "demo") as (url, root):
                 for i, size in enumerate(SIZES):
                     for mode in (["normal", "reduced", "nojs"] if i < 2 else ["normal"]):

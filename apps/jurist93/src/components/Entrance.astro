@@ -3,21 +3,29 @@ interface Props { assets: string }
 const { assets } = Astro.props;
 ---
 <section class="hero" aria-labelledby="heading">
+  <div class="frame" aria-hidden="true">
+    <svg class="orbit" viewBox="0 0 800 800" fill="none" stroke="currentColor">
+      <circle cx="400" cy="400" r="349"/>
+      <circle cx="400" cy="400" r="367" stroke-dasharray="1 9" stroke-width="4"/>
+      <path d="M0 400h800M400 0v800" opacity=".5"/>
+      <path d="M51 379Q51 400 32 400Q51 400 51 421Q51 400 70 400Q51 400 51 379Z" fill="currentColor"/>
+    </svg>
+    <div class="stone" style={'--marble:url('+assets+'marble.webp);--beam:url('+assets+'light.webp)'}>
+      <img src={assets+'marble.webp'} width="1440" height="1580" fetchpriority="high" alt="" />
+      <div class="etching"></div>
+      <div class="light"></div>
+    </div>
+  </div>
   <div class="copy">
-    <div class="eyebrow">Юридическая практика</div>
-    <h1 id="heading">Юридическая помощь <i>в Краснодаре</i></h1>
-    <p>Разбираем документы, готовим претензии и&nbsp;представляем ваши интересы в&nbsp;суде.</p>
+    <div class="eyebrow"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">{Array.from({length:16},(_,i)=><path d="M14 0v11" stroke="currentColor" transform={'rotate('+i*22.5+' 14 14)'}/>)}</svg>Краснодарский край</div>
+    <h1 id="heading">Юридическая <i>практика</i></h1>
+    <p>Помогаем разрешать споры — от&nbsp;первого разбора документов до&nbsp;защиты в&nbsp;суде.</p>
     <div class="actions">
       <a class="primary" href={import.meta.env.BASE_URL+'kontakty/'}>Обсудить ситуацию</a>
       <a href={import.meta.env.BASE_URL+'praktika/'}>Судебная практика</a>
     </div>
   </div>
-  <div class="frame" aria-hidden="true">
-    <img src={assets+'facade.webp'} width="1560" height="1500"
-      srcset={assets+'facade-small.webp 780w, '+assets+'facade.webp 1560w'}
-      sizes="(max-width: 899px) 100vw, (max-width: 1440px) 45vw, 624px"
-      fetchpriority="high" alt="" />
-  </div>
+  <div class="edge"><a href="#areas"><span>↓</span> Направления</a><span>Демонстрационная версия</span></div>
 </section>
 <script>
   const root = document.documentElement;
@@ -25,18 +33,20 @@ const { assets } = Astro.props;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
   async function reveal() {
-    if (!root.classList.contains('opening')) return;
+    if (!photo || !root.classList.contains('opening')) return;
     try {
       const [{ gsap }] = await Promise.all([import('gsap'), photo.decode()]);
-      if (!root.classList.contains('opening') || motion.matches || scrollY > 0) return;
+      if (!photo || !root.classList.contains('opening') || motion.matches || scrollY > 0) return;
 
       const small = matchMedia('(max-width: 899px)').matches;
       const scene = gsap.context(() => {
         const timeline = gsap.timeline({ onComplete: finish });
-        timeline.fromTo(photo, { clipPath: 'polygon(48% 0%, 51% 0%, 57% 100%, 46% 100%)' }, {
+        timeline.from(".stone",{yPercent:9, scale:1.07, duration: small ? .8 : 1.4,ease:"power3.out"});
+        timeline.fromTo(photo, { clipPath: 'polygon(0% 0%, 100% 0%, 100% 0%, 0% -45%)' }, {
           clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
           duration: small ? 0.7 : 1.4, ease: 'power2.inOut',
-        });
+        },0);
+        document.querySelector(".stone")?.classList.add("revealing");
         if (!small) {
           timeline.from('.copy h1, .copy p', {
             y: 12, opacity: 0.85, stagger: 0.08, duration: 0.52, ease: 'power2.out',
@@ -45,6 +55,7 @@ const { assets } = Astro.props;
       });
       function finish() {
         scene.revert();
+        document.querySelector(".stone")?.classList.remove("revealing");
         motion.removeEventListener('change', finish);
         window.removeEventListener('pagehide', finish);
         window.removeEventListener('orientationchange', finish);
@@ -57,4 +68,19 @@ const { assets } = Astro.props;
     }
   }
   reveal().catch(() => root.classList.remove('opening'));
+
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const stone = document.querySelector<HTMLElement>('.stone');
+  if (hero && stone) {
+    let frame = 0;
+    hero.addEventListener('pointermove', event => {
+      if (motion.matches || frame || event.pointerType==='touch') return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const box = stone.getBoundingClientRect();
+        stone.style.setProperty('--x', (event.clientX-box.left)+'px');
+        stone.style.setProperty('--y', (event.clientY-box.top)+'px');
+      });
+    });
+  }
 </script>

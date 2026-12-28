@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_default_timeout(16000)
-        response = page.goto(base + path + "?v=spring14", wait_until="networkidle")
+        response = page.goto(base + path + "?v=route15", wait_until="networkidle")
         page.wait_for_timeout(1450)
         print(response.url, response.status, flush=True)
         assert response.ok

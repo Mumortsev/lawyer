@@ -3,7 +3,7 @@
 - [ЮРИСТ93](https://mumortsev.github.io/lawyer/) — услуги, практика, публикации и контакты.
 - [ГАЗ-ЮРИСТ93](https://mumortsev.github.io/lawyer/gas/) — ситуации при подключении газа и демонстрационный разбор документов.
 
-Мобильные сцены управляются прокруткой. [Посмотреть галерею и дела, 10 с](https://mumortsev.github.io/lawyer/mobile.mp4?v=gallery11b) · [От линии «Весна» до формы, 24 с](https://mumortsev.github.io/lawyer/gas/mobile.mp4?v=spring14). Для быстрого перехода есть ссылка «Направления» и кнопки выбора сезона. На газовом сайте выберите ситуацию, способ и время связи, затем скопируйте готовый текст заявки.
+Мобильные сцены управляются прокруткой. [Галерея, Фемида и дела, 14 с](https://mumortsev.github.io/lawyer/mobile.mp4?v=route15) · [От линии «Весна» до формы, 30 с](https://mumortsev.github.io/lawyer/gas/mobile.mp4?v=route15). Для быстрого перехода есть ссылка «Направления» и кнопки выбора сезона. На газовом сайте выберите ситуацию, способ и время связи, затем скопируйте готовый текст заявки.
 
 Обе версии предназначены для показа. Индексация отключена через noindex. Обращения и файлы не отправляются. Роли команды и описания заменяют материалы, права на которые предстоит подтвердить.
 
@@ -16,6 +16,7 @@
 - `npm run pages` собирает artifacts/pages. При отправке в main workflow .github/workflows/pages.yml публикует этот каталог.
 - `npm run build:production` готовит два каталога dist/standalone для разных корневых доменов, включая sitemap.xml и robots.txt. Для одного приложения доступна команда `npm run build:production -w jurist93` или `npm run build:production -w gas-jurist93` без генерации карт.
 - После обеих сборок запустите `python tests/prototypes.py` с установленными Playwright и Chromium.
+- Для проверки анимаций запустите на локальной копии Pages `python tests/pipeline.py`, `python tests/justice.py` и `python tests/swipe.py`. Путь по умолчанию `http://127.0.0.1:4051/lawyer/` можно изменить переменной `SITE`.
 
 ## Перенос
 

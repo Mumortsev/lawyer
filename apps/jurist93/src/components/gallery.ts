@@ -78,6 +78,11 @@ function masonry(){
   arch(2.11,2.16,.39,.085,bronze);
   arch(2.96,3.1,0,spacing,onyx);
   box(0,8.58,0,8,.95,1.7,onyx);
+  quad([-10,0,31.25],[10,0,31.25],[10,14,31.25],[-10,14,31.25],[0,0,-1],6);
+  // The cutout stands on the optical axis beyond the last (z = 29.78) arch.
+  // Position.xy carries UV here. The camera, depth test and floor use the
+  // same projection for the statue as for the architecture.
+  quad([0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,-1],5);
   quad([-6,0,-9],[6,0,-9],[6,0,40],[-6,0,40],[0,1,0],floor);
   return new Float32Array(data);
 }
@@ -90,6 +95,7 @@ uniform vec3 eye;
 uniform vec2 tilt;
 uniform float aspect;
 uniform float mirror;
+out vec2 uv;
 out vec3 world;
 flat out vec3 N;
 flat out float material;
@@ -97,6 +103,11 @@ void main(){
   // The vault and its trim end at the last pair of columns.
   world=position+vec3(0.,0.,float(gl_InstanceID)*4.85);
   if(gl_InstanceID==6)world.z=min(world.z,29.78);
+  uv=vec2(position.x,1.-position.y);
+  if(surface==5.){
+    float size=min(5.36,aspect*12.3);
+    world=vec3((position.x-.42)*size*(2./3.),(position.y-.009)*size,30.42);
+  }
   N=normal;
   material=surface;
   vec3 v=world*vec3(1.,mirror,1.)-eye;
@@ -106,10 +117,12 @@ void main(){
 
 const fragment=`#version 300 es
 precision highp float;
+in vec2 uv;
 in vec3 world;
 flat in vec3 N;
 flat in float material;
-uniform sampler2D grain;
+uniform sampler2D grain, sculpture;
+uniform float reveal, aspect;
 uniform vec3 eye;
 uniform float mirror;
 out vec4 color;
@@ -119,6 +132,41 @@ float line(float d,float width){
   return 1.-smoothstep(width-aa*.45,width+aa*.65,abs(d));
 }
 void main(){
+  if(material==6.){
+    // Gilt dial engraved into the stone at the end of the gallery.
+    float height=min(5.36,aspect*12.3);
+    vec2 p=world.xy-vec2(0.,height*.93);
+    float r=length(p);
+    float a=atan(p.y,p.x);
+    vec3 slate=vec3(.041,.079,.13)+.10*exp(-abs(p.x)*.42);
+    float grainValue=noiseAt(world.xy*.014)+.45*noiseAt(world.xy*.14);
+    float rays=.85+.06*cos(31.*a)+.024*sin(61.*a)+.06*noiseAt(vec2(a*.46,.5));
+    float glow=exp(-r*r*.51)*rays;
+    vec3 base=slate+vec3(1.,.61,.215)*glow*.90+grainValue*.061;
+    float rim=line(r-1.42,.009)+line(r-1.57,.004);
+    float ticks=line(fract(a*15.2789+.5)-.5,.045)*smoothstep(1.445,1.46,r)*(1.-smoothstep(1.53,1.54,r));
+    base+=vec3(.99,.74,.38)*(rim+.8*ticks)*(.69+.22*sin(4.*a));
+    base+=vec3(.38,.19,.05)*exp(-abs(world.y)*1.45);
+    color=vec4(base,reveal);
+    return;
+  }
+  if(material==5.){
+    vec4 figure=texture(sculpture,uv);
+    float alpha=smoothstep(.70,.97,figure.a)*reveal;
+    // Subpixel chains need analytic coverage when seen through several bays.
+    vec2 px=uv*vec2(1024.,1536.);
+    float y=(px.y-354.)/200.;
+    float x=abs(px.x-(px.x<819.?700.:938.));
+    float thread=min(x,abs(x-70.*y));
+    float chain=line(thread,1.95)*step(0.,y)*step(y,1.)*reveal;
+    if(alpha<.005 && chain<.005) discard;
+    vec3 ivory=mix(vec3(1.,.876,.63),figure.rgb,smoothstep(.03,.94,reveal));
+    ivory=mix(ivory,vec3(.96,.69,.32),chain*(1.-alpha));
+    alpha=max(alpha,chain);
+    if(mirror<0.) ivory*=vec3(.62,.67,.76);
+    color=vec4(ivory,alpha);
+    return;
+  }
   vec3 V=normalize(eye-world);
   vec2 tex=vec2(world.x+world.z*.8,world.y+world.z*.27);
   float fine=noiseAt(tex*.9), coarse=noiseAt(tex*.066);
@@ -134,6 +182,8 @@ void main(){
     vec3 pavement=vec3(.09,.125,.17)+stone*.09+fine*.045;
     pavement+=warm*(brass*.75+path*(.44+stone*.28));
     pavement*=1.-seam*.53;
+    float shadow=length((world.xz-vec2(-.15,30.4))*vec2(.88,2.4));
+    pavement*=1.-.91*reveal*(1.-smoothstep(.42,1.28,shadow));
     color=vec4(pavement,clamp(.65+.13*stone+.1*fine+.23*seam-.25*path+.18*brass,.25,.98));
     return;
   }
@@ -163,7 +213,7 @@ void main(){
   color=vec4(base,1.);
 }`;
 
-export function gallery(canvas:HTMLCanvasElement){
+export function gallery(canvas:HTMLCanvasElement,onImageError:()=>void){
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'low-power'});
   if(!gl)return;
   const program=gl.createProgram();
@@ -203,11 +253,23 @@ export function gallery(canvas:HTMLCanvasElement){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   const uniform=(name:string)=>gl.getUniformLocation(program,name);
   const eye=uniform('eye'), tilt=uniform('tilt'), mirror=uniform('mirror'), aspect=uniform('aspect');
+  const sculpture=gl.createTexture();
+  const reveal=uniform('reveal');
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D,sculpture);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.uniform1i(uniform('sculpture'),1);
+  const image=new Image();
+  image.decoding='async';
+  image.onerror=onImageError;
+  let loaded=false, last=0;
   gl.clearColor(1,.928,.808,1);
   gl.enable(gl.DEPTH_TEST);
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  const count=mesh.length/7-6;
-  return {
+  const count=mesh.length/7-18;
+  const scene={
     resize(){
       const w=canvas.clientWidth,h=canvas.clientHeight;
       if(!w||!h)return;
@@ -222,23 +284,45 @@ export function gallery(canvas:HTMLCanvasElement){
       gl.uniform1f(aspect,w/h);
     },
     draw(t:number){
-      const angle=.329-.266*t;
-      gl.uniform3f(eye,sin(t*PI*2)*.24,1.35+.47*sin(t*PI),-5.8+28.6*t);
+      last=t;
+      if(t>0 && !image.src)image.src=import.meta.env.BASE_URL+'assets/hall/themis.webp';
+      const f=Math.min(1,Math.max(0,(t-.73)/.21));
+      const show=f*f*(3-2*f);
+      const angle=.329-.266*t+.035*show;
+      gl.uniform1f(reveal,show);
+      gl.uniform3f(eye,sin(t*PI*2)*.24,1.35+.47*sin(t*PI)+.17*show,-5.8+28.6*t-.72*show);
       gl.uniform2f(tilt,cos(angle),sin(angle));
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       // The mirrored bays are seen through the translucent inlaid floor.
       gl.uniform1f(mirror,-1);
       gl.drawArraysInstanced(gl.TRIANGLES,0,count,bays);
       gl.enable(gl.BLEND);
-      gl.drawArrays(gl.TRIANGLES,count,6);
+      if(loaded && show>0)gl.drawArrays(gl.TRIANGLES,count,12);
+      gl.drawArrays(gl.TRIANGLES,count+12,6);
       gl.disable(gl.BLEND);
       gl.uniform1f(mirror,1);
       gl.drawArraysInstanced(gl.TRIANGLES,0,count,bays);
+      if(loaded && show>0){
+        gl.enable(gl.BLEND);
+        gl.drawArrays(gl.TRIANGLES,count,12);
+        gl.disable(gl.BLEND);
+      }
     },
     dispose(){
+      image.onload=image.onerror=null;
+      gl.deleteTexture(sculpture);
       gl.deleteTexture(grain);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
     }
   };
+  image.onload=()=>{
+    if(gl.isContextLost())return;
+    gl.bindTexture(gl.TEXTURE_2D,sculpture);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    loaded=true;
+    if(last>.73)scene.draw(last);
+  };
+  return scene;
 }

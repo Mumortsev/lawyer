@@ -35,21 +35,10 @@ with sync_playwright() as pw:
                 page.wait_for_url('**/praktika/*/')
                 capture("article")
             if path=='gas/':
-                slider=page.locator('.compare')
-                page.locator(".scene").scroll_into_view_if_needed()
-                slider.wait_for(state="visible")
-                box=slider.bounding_box()
-                y=box['y']+box['height']/2
-                page.mouse.move(box['x']+box['width']*.33,y)
-                page.mouse.down()
-                page.mouse.move(box['x']+box['width']*.81,y,steps=15)
-                page.mouse.up()
-                assert 78<=int(slider.input_value())<=85,slider.input_value()
-                capture("drawing")
-                slider.press('Home')
-                assert slider.input_value()=='0'
-                slider.press('End')
-                assert slider.input_value()=='100'
+                assert not page.locator('#help :is(figure,img,svg,input),.compare').count()
+                assert page.locator('#help h3').count()==3
+                page.locator('#help').scroll_into_view_if_needed()
+                capture("services")
                 page.locator('#situations label').last.click()
                 assert page.locator('input[value=connected]').is_checked()
                 page.locator('#outcome summary').click()

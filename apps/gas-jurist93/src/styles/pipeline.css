@@ -1,10 +1,9 @@
-/* Right margin reserved for hardware. The socket sits exactly on the panel edge. */
+/* Reserve space only on the edge that carries the pipe. */
 body:has(.pipeline){
   position:relative;
   --diameter:clamp(11px,3.2vw,15px);
   --edge:max(calc(2.05 * var(--diameter)),(100vw - 1690px)/2);
   --clear:calc(var(--edge) + 1.97 * var(--diameter));
-  --port:calc(var(--edge) + 3.64 * var(--diameter));
   --margin:calc((100% - var(--width))/2);
   --spare:max(var(--clear),var(--margin));
 }
@@ -14,7 +13,15 @@ body:has(.pipeline){
 .paper section,.consult{
   width:auto;margin-inline:var(--margin) var(--spare)
 }
-body>#steps{padding-inline:var(--margin) var(--spare)}
+body>#steps{padding-inline:var(--spare) var(--margin)}
+.paper #help{margin-inline:var(--spare) var(--margin);border-top:0}
+.paper #results{border-top:0}
+@media(max-width:900px){
+  #help h2{margin-bottom:0}
+  #help>div{padding-left:16px}
+  body>#contacts{padding-inline:var(--margin)}
+  .appeal{padding-right:calc(var(--spare) - var(--margin))}
+}
 @media(max-width:1023px){
   .calendar{width:auto;margin-inline:var(--margin) var(--spare)}
 }
@@ -29,7 +36,7 @@ body>#steps{padding-inline:var(--margin) var(--spare)}
 }
 body>#contacts{
   display:grid;grid-template-columns:1fr minmax(0,1.1fr);align-items:center;
-  gap:clamp(30px,6vw,112px);padding-inline:var(--margin) var(--port);
+  gap:clamp(30px,6vw,112px);padding-inline:var(--margin) var(--spare);
   padding-block:clamp(70px,8vw,138px);border:0;
   background:radial-gradient(ellipse at 86% 37%,#25534a,transparent 58%),var(--forest)
 }
@@ -68,7 +75,7 @@ body>#contacts{
   filter:drop-shadow(0 0 4px #ffae32)
 }
 @media(max-width:900px){
-  body>#contacts{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:62px 82px}
+  body>#contacts{grid-template-columns:minmax(0,1fr);gap:calc(6 * var(--diameter) + 16px);padding:62px var(--margin) 82px}
   .appeal h2{margin-bottom:18px}
   .callback{padding:clamp(16px,5vw,26px);border-radius:15px}
   .callback label{font-size:14px}
@@ -91,7 +98,12 @@ body>#contacts{
   position:absolute;top:0;overflow:visible;visibility:hidden;
   filter:drop-shadow(.08em .12em .08em #061b1840)
 }
-.pipeline .sections{inset:1.95em 0 2.05em;}
+.pipeline .leg,.pipeline .inlet{position:absolute;margin-left:.5em;width:0}
+.pipeline .sections{inset:0 auto 0 -.5em;width:1em}
+.crossing{position:absolute;top:100%;left:0;transform-origin:0 0;height:3em;overflow:visible;
+  filter:drop-shadow(0 .15em .13em #3016083b)}
+.pipeline .inlet{bottom:0}
+
 .pipeline .section{
   position:absolute;width:100%;clip-path:inset(-.04em -1em calc(var(--cut,100%) - .04em) -1em)
 }
@@ -112,7 +124,7 @@ body>#contacts{
   writing-mode:vertical-rl;transform:translateX(-50%)
 }
 .pipeline .valve{
-  bottom:6em;width:3.5em;height:5.25em;margin-left:-1.75em;overflow:clip;
+  bottom:6.7em;width:3.5em;height:5.25em;margin-left:-1.75em;overflow:clip;
   background-image:var(--valve-img);background-position:center;background-size:2em 100%;
   opacity:var(--reveal,0);filter:drop-shadow(.15em .24em .12em #061c1a70)
 }
@@ -122,14 +134,17 @@ body>#contacts{
   transform:translate(-50%,-50%) rotate(var(--turn,0deg))
 }
 .pipeline .plug{
-  width:4em;height:3.5em;bottom:-1em;margin-left:-3em;
-  background-image:var(--plug-img);opacity:var(--elbow,0);
-  clip-path:inset(0 0 0 calc(.94em * (1 - var(--join))));
-  filter:drop-shadow(.14em .14em .11em #061b1840)
+  width:1em;height:1.45em;top:-2.55em;margin-left:-.5em;
+  background-image:var(--tube-img);opacity:var(--elbow,0);
+  transform-origin:top;transform:scaleY(calc(.12 + .88 * var(--join)))
+}
+.plug::after{
+  content:'';position:absolute;bottom:0;left:-.25em;width:1.5em;height:1em;
+  background:var(--band-img) center/contain no-repeat
 }
 .pipeline .socket{
-  width:2em;height:2.5em;bottom:-1.25em;margin-left:-4em;background-image:var(--socket-img);
-  transform:translateX(calc(.25em * var(--buckle)));
+  width:2em;height:2.5em;top:-2em;margin-left:-1em;background-image:var(--socket-img);
+  transform:translateY(calc(.15em * var(--buckle))) rotate(-90deg);
   filter:drop-shadow(.08em .12em .08em #061b185c)
 }
 @media(prefers-reduced-motion:reduce){

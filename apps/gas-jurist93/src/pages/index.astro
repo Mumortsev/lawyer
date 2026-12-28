@@ -2,7 +2,6 @@
 import Callback from '../components/Callback.astro';
 import Pipeline from '../components/Pipeline.astro';
 import Seasons from '../components/Seasons.astro';
-import House from '../components/House.astro';
 import '../styles/hero.css';
 import '../styles/pipeline.css';
 const assets = import.meta.env.BASE_URL + 'assets/';
@@ -144,7 +143,7 @@ const steps=[
       </section>
     </main>
     <div class="paper">
-      <section class="split" id="help"><div><h2>Чем поможет юрист</h2><House assets={assets}/></div>
+      <section class="split" id="help"><h2>Чем поможет юрист</h2>
         <div><h3>Разобраться со сроками</h3><p>Разберём ваш договор и письма газовой организации. Объясним, какая дата имеет значение для спора и чего пока не хватает для вывода.</p>
         <h3>Составить претензию</h3><p>Если есть основания, сформулируем требования о подключении и рассчитаем неустойку. Подскажем, как подтвердить вручение претензии.</p>
         <h3>Решить, стоит ли идти в суд</h3><p>Сопоставим возможные требования с расходами и рисками. Если вы решите судиться, обсудим подготовку иска и представительство.</p>

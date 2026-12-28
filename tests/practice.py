@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    response = page.goto(base + "?v=gallery11b", wait_until="networkidle")
+    response = page.goto(base + "?v=route15", wait_until="networkidle")
     assert response.ok
     page.wait_for_timeout(1450)
     canvas = page.locator(".corridor canvas")

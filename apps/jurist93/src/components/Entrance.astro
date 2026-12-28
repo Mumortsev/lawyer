@@ -1,7 +1,6 @@
 ---
 interface Props { assets: string }
 import '../styles/passage.css';
-import Mark from './Mark.astro';
 const { assets } = Astro.props;
 ---
 <div class="passage">
@@ -41,7 +40,7 @@ const { assets } = Astro.props;
       <div class="inscription"><span>0{i+1}　/　03</span><em>{title}</em></div>
     )}
   </div>
-  <div class="arrival" aria-hidden="true"><Mark/><em>В каком вопросе<br/>нужна помощь?</em></div>
+  <div class="arrival" aria-hidden="true"><em>В каком вопросе<br/>нужна помощь?</em></div>
   <div class="edge"><a href="#areas"><span>↓</span> Направления</a><span>Демонстрационная версия</span></div>
   <div class="travel" aria-hidden="true"></div>
 </section>

@@ -1,0 +1,21 @@
+---
+import {stops} from './metal';
+interface Props { name:string; rightward:boolean }
+const {name,rightward}=Astro.props;
+const colors=rightward?[...stops].reverse():stops;
+---
+<svg class="crossing" width="0" height="0" fill="none" data-route={name}>
+  <defs>
+    <linearGradient id={name+'-level'} x1="0" x2="0" y1="0" y2="3" gradientUnits="userSpaceOnUse">
+      {stops.map(([offset],j)=><stop offset={offset} stop-color={colors[j][1]}/>)}
+    </linearGradient>
+    {[0,1].map(i=>
+      <radialGradient id={name+'-curve'+i} gradientUnits="userSpaceOnUse">
+        {stops.map(([offset],j)=><stop offset={.5+.5*offset} stop-color={colors[i?colors.length-1-j:j][1]}/>)}
+      </radialGradient>
+    )}
+  </defs>
+  {[name+'-curve0',name+'-level',name+'-curve1'].map(id=>
+    <path pathLength="1" stroke={'url(#'+id+')'} stroke-dasharray="1" stroke-dashoffset="1"/>
+  )}
+</svg>

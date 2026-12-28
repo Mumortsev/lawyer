@@ -15,27 +15,39 @@ export function initPassage(){
   let active=false, distance=0, pending=0, current=-1;
   let scene:ReturnType<typeof gallery>;
   let unavailable=false;
+  // A single frame from the same camera replaces the final bay without WebGL2.
+  function showStill(){
+    if(!active || current<=0 || hero.querySelector('.final-frame'))return;
+    const frame=new Image();
+    frame.className='final-frame';
+    frame.alt='';
+    frame.src=import.meta.env.BASE_URL+'assets/hall/arrival.webp';
+    canvas.after(frame);
+  }
   function draw(p:number){
     if(p===current)return;
     current=p;
     // On wide screens the marble entrance covers the gallery until the first scroll.
     if(p===0 && matchMedia('(min-width:900px)').matches)return;
     if(!scene && !unavailable){
-      scene=gallery(canvas);
+      scene=gallery(canvas,showStill);
       unavailable=!scene;
       canvas.hidden=!scene;
       scene?.resize();
     }
+    if(unavailable)showStill();
     scene?.draw(phase(p,0,.98));
   }
   canvas.addEventListener('webglcontextlost',event=>{
     event.preventDefault();
     scene=undefined;
     unavailable=true;
+    showStill();
     canvas.hidden=true;
   });
   canvas.addEventListener('webglcontextrestored',()=>{
     unavailable=false;
+    hero.querySelector('.final-frame')?.remove();
     resize();
   });
   window.addEventListener('pagehide',()=>{
@@ -50,11 +62,11 @@ export function initPassage(){
       const p=clamp(-track!.getBoundingClientRect().top/distance);
       hero.style.setProperty('--travel',String(p));
       hero.style.setProperty('--enter',String(phase(p,0,.16)));
-      hero.style.setProperty('--exit',String(phase(p,.85,1)));
+      hero.style.setProperty('--exit',String(phase(p,.79,.98)));
       copy.inert=p>=.16;
       draw(p);
       titles.forEach((text,i)=>{
-        const local=(p-.12-i*.253)/.253;
+        const local=(p-.12-i*.222)/.222;
         const alpha=phase(local,0,.22)*(1-phase(local,.76,1));
         text.style.opacity=String(alpha);
         text.style.transform='translateY('+((.5-clamp(local))*38)+'px)';

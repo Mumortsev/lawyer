@@ -3,7 +3,7 @@ from os import getenv
 from shutil import which
 from playwright.sync_api import sync_playwright
 
-base = getenv('SITE', 'http://127.0.0.1:4051/lawyer/') + '?v=route15'
+base = getenv('SITE', 'http://127.0.0.1:4051/lawyer/') + '?v=route15b'
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which('chromium'))
     for mode in ('webgl', 'no-webgl', 'reduced', 'save-data'):

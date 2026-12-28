@@ -3,7 +3,7 @@ from os import getenv
 from shutil import which
 from playwright.sync_api import sync_playwright
 
-base = getenv('SITE', 'http://127.0.0.1:4051/lawyer/') + 'gas/?v=route15'
+base = getenv('SITE', 'http://127.0.0.1:4051/lawyer/') + 'gas/?v=route15b'
 sizes = [(390,844), (320,620), (360,800), (412,790), (768,1024),
          (1024,768), (1366,768), (1440,900), (1920,1080)]
 # Allow scroll, ResizeObserver and requestAnimationFrame to settle before measuring.

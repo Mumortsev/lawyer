@@ -123,7 +123,8 @@ def exercise(browser, site, url, root, size, mode):
     else:
         assert page.locator(".frame img").evaluate("el => getComputedStyle(el).clipPath") == "none"
     if not gas and w < 900 and not still:
-        assert page.locator(".corridor canvas").is_visible()
+        assert page.locator(".corridor canvas").is_hidden()
+        assert page.locator(".threshold").evaluate("e => e.complete && e.naturalHeight>=2000")
         assert page.locator(".frame").is_hidden()
     if still or (not gas and w < 900):
         assert not any("/gsap." in p for p in paths)

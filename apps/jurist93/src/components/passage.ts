@@ -25,10 +25,11 @@ export function initPassage(){
     canvas.after(frame);
   }
   function draw(p:number){
-    if(p===current)return;
+    if(p===current && (scene || unavailable || p===0))return;
     current=p;
-    // On wide screens the marble entrance covers the gallery until the first scroll.
-    if(p===0 && matchMedia('(min-width:900px)').matches)return;
+    // The entrance render covers the first frame. Avoid compiling shaders
+    // on initial load and when the visitor jumps straight to the services.
+    if(!scene && (p===0 || track!.getBoundingClientRect().bottom<=0))return;
     if(!scene && !unavailable){
       scene=gallery(canvas,showStill);
       unavailable=!scene;

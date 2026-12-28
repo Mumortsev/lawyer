@@ -11,10 +11,13 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    response = page.goto(base + "?v=route15", wait_until="networkidle")
+    response = page.goto(base + "?v=route15b", wait_until="networkidle")
     assert response.ok
     page.wait_for_timeout(1450)
     canvas = page.locator(".corridor canvas")
+    assert canvas.is_hidden()
+    page.evaluate("scrollTo(0,160)")
+    canvas.wait_for(state="visible")
     assert canvas.evaluate("e => !e.hidden && e.width >= 589 && e.height >= 1102")
     print(response.status, canvas.evaluate("e => [e.width,e.height]"), flush=True)
     for w,h in [(393,735),(360,700),(320,620),(412,790),(390,844),(430,932),(768,1024)]:

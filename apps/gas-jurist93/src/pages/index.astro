@@ -1,10 +1,13 @@
 ---
+import Callback from '../components/Callback.astro';
+import Pipeline from '../components/Pipeline.astro';
 import Seasons from '../components/Seasons.astro';
 import House from '../components/House.astro';
 import '../styles/hero.css';
+import '../styles/pipeline.css';
 const assets = import.meta.env.BASE_URL + 'assets/';
 const nav = [
-  ['contacts', 'С чего начать'],
+  ['contacts', 'Обратная связь'],
   ['help', 'Помощь'],
   ['steps', 'Порядок работы'],
   ['results', 'Практика'],
@@ -135,6 +138,7 @@ const steps=[
                 <div role="status">Демо. Сайт не отправляет сообщения.</div>
               </div>
             </details>
+            <a class="review-link" href="#contacts">К обратной связи ↓</a>
           </div>
         </div>
       </section>
@@ -177,11 +181,8 @@ const steps=[
         {questions.map(([label,copy])=><details><summary>{label}</summary><p>{copy}</p></details>)}
       </div></section>
     </div>
-    <section id="contacts">
-      <small>Первый шаг</small><h2>С чего начать разговор с&nbsp;юристом?</h2>
-      <p>Расскажите, какой срок указан в договоре и что ответила газовая организация. Выберите свою ситуацию, чтобы получить текст первого сообщения с вопросом о стоимости.</p>
-      <a class="action" href="#documents">Подготовить обращение</a>
-    </section>
+    <Callback {situations} />
+    <Pipeline />
     <footer><span>ГАЗ-ЮРИСТ93 · Демонстрационная версия</span>
       <a href={base+'privacy/'}>Политика</a><a href={base+'consent/'}>Согласие</a>
       {demo && <a href="../">ЮРИСТ93 ↗</a>}<a href="#top">В начало ↑</a>
@@ -198,6 +199,7 @@ const steps=[
         const option=options.find(input=>input.id===location.hash.slice(1));
         if(option){
           option.checked=true;
+          option.dispatchEvent(new Event("change",{bubbles:true}));
           notice.textContent=initial;
         }
       }

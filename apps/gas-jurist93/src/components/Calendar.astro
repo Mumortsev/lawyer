@@ -1,0 +1,62 @@
+<div class="tearoff" aria-hidden="true">
+  <div class="binding"><i></i><i></i></div>
+  <div class="stack">
+    {['under','leaf'].map(side =>
+      <div class={'sheet '+side}>
+        <b>Июль</b>
+        <span>01</span>
+        <small>2025</small>
+      </div>
+    )}
+  </div>
+</div>
+<style>
+  .tearoff{
+    position:absolute;right:clamp(28px,5.5vw,110px);top:9%;width:1em;aspect-ratio:1/1.17;
+    font-size:clamp(92px,8.2vw,148px);z-index:1;transform:rotate(4deg);
+    box-shadow:.04em .1em .14em #071e235c;perspective:7em;
+    border-radius:.04em;background:#ccbca6;
+  }
+  .binding{
+    position:absolute;inset:0 0 auto;height:14%;display:flex;justify-content:space-between;
+    padding-inline:19%;border-radius:.04em .04em 0 0;
+    background:linear-gradient(#ffb56a,#e95a21 12%,#b03910 90%,#882400);
+    box-shadow:inset 0 1px 1px #fff4bf;z-index:2
+  }
+  .binding i{
+    width:.066em;height:.19em;background:linear-gradient(90deg,#363b40,#fff,#a9b0ad,#514638);
+    border-radius:.04em;transform:translateY(-28%);box-shadow:0 .018em .015em #3d1c10
+  }
+  .stack{
+    position:absolute;inset:14% 0 .04em;border-radius:0 0 .025em .025em;
+    background:#e2d5b9;box-shadow:0 .012em .004em #b8ac92,0 .028em #f6ecd9,0 .037em #a49b88
+  }
+  .sheet{
+    position:absolute;inset:0;display:grid;place-items:center;grid-template-rows:24% 54% 22%;
+    padding-block:.06em .045em;border-radius:inherit;color:#183632;line-height:1;
+    background:linear-gradient(#d3c9b6,#fffaf0 12%,#fffdf9 68%,#f2ebde);
+    font-variant-numeric:tabular-nums
+  }
+  .sheet b{font-weight:800;font-size:max(10px,.132em);text-transform:uppercase;letter-spacing:.045em;color:#a9360c}
+  .sheet span{font-size:.49em;letter-spacing:-.07em;font-weight:800;padding-right:.055em}
+  .sheet small{font-size:max(9px,.118em);letter-spacing:.12em;margin:0}
+  .leaf{
+    transform-origin:30% top;transform:var(--turn,none);
+    opacity:var(--alpha,1);border-bottom-right-radius:var(--corner,.1em);
+    box-shadow:0 var(--lift,0px) var(--lift,0px) #130e074d
+  }
+  .leaf::after{
+    content:'';position:absolute;inset:0;border-radius:inherit;
+    background:linear-gradient(163deg,transparent 36%,#79645052 61%,#fff8ddbb 76%,#896f4d94);
+    opacity:var(--curve,0)
+  }
+  .leaf::before{
+    content:'';position:absolute;bottom:0;right:0;width:var(--corner,.1em);aspect-ratio:1;
+    border-radius:.045em 0 70% 0;background:linear-gradient(135deg,#cabca8,#fff9ec 48%,#ac9876);
+    box-shadow:-1px -1px 2px #4e391e32
+  }
+  @media(max-width:1023px){
+    .tearoff{font-size:clamp(68px,min(20vw,10svh),98px);right:6%;top:9%}
+  }
+  @media(max-height:650px){.tearoff{font-size:60px}}
+</style>

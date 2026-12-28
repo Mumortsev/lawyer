@@ -1,4 +1,5 @@
 ---
+import Calendar from './Calendar.astro';
 import {Image} from 'astro:assets';
 import summer from '../seasons/summer.png';
 import autumn from '../seasons/autumn.png';
@@ -24,6 +25,7 @@ const seasons = [
             widths={[768,1152,1536]} sizes="(max-width: 1023px) 100vw, 75vw"
             loading="eager" fetchpriority="low" />)}
       </template>
+      <Calendar />
       <svg class="snow" viewBox="0 0 760 520" preserveAspectRatio="xMidYMid slice">
         {[0,1].map(layer=><g>
           {Array.from({length:layer?38:80},(_,i)=>
@@ -43,7 +45,7 @@ const seasons = [
       <div class="dates">
         <div>Срок по договору <span>· пример</span><strong>1 июля 2025</strong></div>
         <svg width="32" height="16" viewBox="0 0 32 16" aria-hidden="true"><path d="M0 8H30M23 1L30 8L23 15" stroke="currentColor" fill="none" stroke-width="1.5"/></svg>
-        <div>На календаре<strong id="month">Июль 2025</strong></div>
+        <div>Ожидание<strong id="elapsed">0 дней</strong><span id="month">Июль 2025</span></div>
       </div>
       <div class="chapters" role="group" aria-label="Сезон в примере" hidden>
         {seasons.map(({label},i)=><button type="button" aria-pressed={i===0}>{label}</button>)}
@@ -53,17 +55,19 @@ const seasons = [
   </section>
 </div>
 <script>
+  import {calendar} from './calendar';
   const story=document.querySelector<HTMLElement>('.story')!;
   const stage=story.querySelector<HTMLElement>('.stage')!;
   const chapters=story.querySelector<HTMLElement>('.chapters')!;
   const controls=Array.from(chapters.querySelectorAll('button'));
-  const month=story.querySelector<HTMLElement>('#month')!;
-  const months=['Июль 2025','Август 2025','Сентябрь 2025','Октябрь 2025','Ноябрь 2025',
-                'Декабрь 2025','Январь 2026','Февраль 2026','Март 2026','Апрель 2026'];
+  const flip=calendar(stage);
   const motion=matchMedia('(prefers-reduced-motion:no-preference) and (min-height:580px)');
   const clamp=(n:number)=>Math.max(0,Math.min(1,n));
-  let frame=0, selected=-1, distance=0;
+  const saveData=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData;
+  let frame=0, selected=-1, distance=0, last=-1;
   function paint(progress:number){
+    if(progress===last)return;
+    last=progress;
     const dissolve=(center:number)=>{
       const t=clamp((progress-center+.095)/.19);
       return t*t*(3-2*t);
@@ -74,8 +78,7 @@ const seasons = [
     stage.style.setProperty('--spring',String(spring));
     stage.style.setProperty('--snow',String(winter*(1-spring)));
     stage.style.setProperty('--drift',String(clamp((progress-.4)*1.8)));
-    const date=months[Math.round(progress*9)];
-    if(month.textContent!==date) month.textContent=date;
+    flip(progress,motion.matches);
     const active=Math.round(progress*3);
     if(selected!==active){
       controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
@@ -90,13 +93,14 @@ const seasons = [
     });
   }
   function resize(){
-    story.classList.toggle('cinema',motion.matches && stage.offsetHeight<=innerHeight+2);
+    last=-1;
+    story.classList.toggle('cinema',!saveData && motion.matches && stage.offsetHeight<=innerHeight+2);
     distance=story.offsetHeight-stage.offsetHeight;
     if(!distance)paint(Math.max(0,selected)/3);
     update();
   }
   controls.forEach((button,i)=>button.addEventListener('click',()=>{
-    if(!distance){paint(i/3);return;}
+    if(!distance){if(i>0 && next.isConnected)loadSeasons();paint(i/3);return;}
     const top=scrollY+story.getBoundingClientRect().top+distance*i/3;
     window.scrollTo({top:i===0?0:top,behavior:'smooth'});
   }));
@@ -104,7 +108,7 @@ const seasons = [
   const next=stage.querySelector<HTMLTemplateElement>('template')!;
   const first=stage.querySelector<HTMLImageElement>('.summer')!;
   const loadSeasons=()=>next.replaceWith(next.content);
-  first.decode().then(loadSeasons,loadSeasons);
+  if(!saveData) first.decode().then(loadSeasons,loadSeasons);
   paint(0);
   chapters.hidden=false;
   resize();

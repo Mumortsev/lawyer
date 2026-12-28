@@ -182,7 +182,8 @@ body:has(.story) header details nav{background:var(--forest)}
 .dates{display:flex;align-items:center;justify-content:space-between;font-size:clamp(12px,1vw,16px);color:#e1ebe6;line-height:1.25}
 .dates div:last-child{text-align:right}
 .dates strong{display:block;color:white;font-size:clamp(20px,1.6vw,29px);letter-spacing:-.025em;font-variant-numeric:tabular-nums;margin-top:4px}
-.dates strong#month{color:var(--gold)}
+.dates strong#elapsed{color:var(--gold)}
+#month{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:clip}
 .dates svg{color:var(--gold);flex-shrink:1;min-width:12px;margin:12px 8px 0}
 .chapters:not([hidden]){display:flex;gap:7px;margin-top:19px}
 .chapters button{

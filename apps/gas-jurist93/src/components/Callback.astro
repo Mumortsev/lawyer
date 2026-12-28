@@ -1,0 +1,86 @@
+---
+interface Props { situations: {key:string,label:string,message:string}[] }
+const {situations}=Astro.props;
+---
+<section id="contacts" aria-labelledby="closing">
+  <div class="appeal">
+    <small>Первый шаг</small>
+    <h2 id="closing">Хватит ждать.<br/><em>Пора действовать.</em></h2>
+    <p>Начните с разбора договора. Подготовьте вопрос о сроках, вариантах действий и стоимости услуг.</p>
+  </div>
+  <div class="callback" hidden role="group" aria-labelledby="callback-title">
+    <svg class="trace" aria-hidden="true">
+      <path pathLength="1" />
+    </svg>
+    <h3 id="callback-title">Обратная связь</h3>
+    <p>Демоверсия. Контакты не нужны, заявка никуда не отправляется.</p>
+    <label>Ваша ситуация
+      <select id="topic">
+        {situations.map(item=><option value={item.key}>{item.label}</option>)}
+      </select>
+    </label>
+    <label>Как с вами связаться
+      <select id="method">
+        <option value="Перезвоните мне">По телефону</option>
+        <option value="Напишите мне в мессенджере">В мессенджере</option>
+      </select>
+    </label>
+    <label>Когда удобно
+      <select id="when">
+        <option value="в удобное для вас время">В любое время</option>
+        <option value="утром до 12 часов">Утром до 12 часов</option>
+        <option value="днём с 12 до 18 часов">Днём с 12 до 18 часов</option>
+        <option value="вечером после 18 часов">Вечером после 18 часов</option>
+      </select>
+    </label>
+    <details class="request">
+      <summary>Составить заявку</summary>
+      <p class="prepared" aria-live="polite"></p>
+      <button type="button" class="copy-request" hidden>Скопировать заявку</button>
+      <div role="status"></div>
+    </details>
+  </div>
+  <noscript><a class="action" href="#documents">Выбрать пример обращения</a></noscript>
+</section>
+<script>
+  const box=document.querySelector<HTMLElement>('.callback')!;
+  const topic=box.querySelector<HTMLSelectElement>('#topic')!;
+  const method=box.querySelector<HTMLSelectElement>('#method')!;
+  const when=box.querySelector<HTMLSelectElement>('#when')!;
+  const options=Array.from(document.querySelectorAll<HTMLInputElement>('#situations input'));
+  const request=box.querySelector<HTMLDetailsElement>('.request')!;
+  const prepared=box.querySelector<HTMLElement>('.prepared')!;
+  const button=box.querySelector<HTMLButtonElement>('.copy-request')!;
+  const notice=box.querySelector<HTMLElement>('[role=status]')!;
+  function sync(){
+    const option=options.find(input=>input.checked)!;
+    topic.value=option.value;
+    const message=document.querySelector<HTMLElement>('.message.'+option.value)!;
+    prepared.textContent=message.textContent+' '+method.value+', пожалуйста, '+when.value+'.';
+    notice.textContent='';
+  }
+  topic.addEventListener('change',()=>{
+    const input=options.find(item=>item.value===topic.value)!;
+    input.checked=true;
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  for(const field of [...options,method,when])field.addEventListener('change',sync);
+  box.hidden=false;
+  sync();
+  window.addEventListener('pageshow',sync);
+  request.addEventListener('toggle',()=>{
+    if(request.open)request.scrollIntoView({block:'nearest'});
+  });
+  if(navigator.clipboard?.writeText){
+    button.hidden=false;
+    button.addEventListener('click',async()=>{
+      const text=prepared.textContent!;
+      try{
+        await navigator.clipboard.writeText(text);
+        if(text===prepared.textContent)notice.textContent='Заявка скопирована. Отправки не было.';
+      }catch{
+        notice.textContent='Выделите текст и скопируйте вручную.';
+      }
+    });
+  }
+</script>

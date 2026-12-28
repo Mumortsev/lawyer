@@ -1,0 +1,25 @@
+---
+// Highlights match the pre-rendered vertical tube. The elbow centreline is
+// 1.5 diameters from the centre, so its two edges fall at 50% and 100%.
+const stops = [
+  [0,'#a47318'], [.12,'#cf9b1c'], [.29,'#e6bb73'], [.4,'#ffe2b7'],
+  [.56,'#e2af50'], [.72,'#fff1cf'], [.86,'#fff4d4'], [1,'#a97826']
+] as const;
+---
+<svg class="spring-bend" width="0" height="0" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="across" x1="0" x2="0" y1="1" y2="0">
+      {stops.map(([offset,color])=><stop offset={offset} stop-color={color}/>)}
+    </linearGradient>
+    <radialGradient id="round" gradientUnits="userSpaceOnUse">
+      {stops.map(([offset,color])=><stop offset={.5+.5*offset} stop-color={color}/>)}
+    </radialGradient>
+    <linearGradient id="down">
+      {stops.map(([offset,color])=><stop offset={offset} stop-color={color}/>)}
+    </linearGradient>
+  </defs>
+  <path class="metal" fill="url(#across)"/>
+  <path class="ink" fill="var(--gold)"/>
+  <path class="arc" stroke="url(#round)"/>
+  <rect class="neck" fill="url(#down)"/>
+</svg>

@@ -199,6 +199,24 @@ body:has(.story) header details nav{background:var(--forest)}
 @media(max-width:1150px){
   .stage{min-height:calc(100svh - 76px)}
 }
+/* Keep the season rail below the image, including on wide screens. */
+@media(min-width:1024px){
+  .stage{
+    grid-template-rows:1fr auto;align-items:center;
+    padding:32px var(--spare) 20px var(--margin)
+  }
+  .garden{grid-row:1 / 2;top:-32px;bottom:-4px}
+  .garden::after{
+    background:linear-gradient(90deg,var(--forest),#102b29f7 9%,#102b29cb 19%,transparent 48%),
+      linear-gradient(0deg,var(--forest),transparent 16%)
+  }
+  .calendar{
+    display:grid;grid-template-columns:min(37vw,636px) 1fr;align-items:center;
+    gap:6vw;width:auto;margin-top:22px
+  }
+  .chapters:not([hidden]){margin-top:0;gap:14px}
+  .chapters button{padding-top:18px}
+}
 @media(max-width:1023px){
   .stage{
     min-height:calc(100svh - 72px);padding:0;align-content:stretch;
@@ -226,6 +244,7 @@ body:has(.story) header details nav{background:var(--forest)}
   .region{display:none}
   .stage{grid-template-rows:auto minmax(min(47vw,26svh),1fr) auto}
 }
+@media(max-width:374px){.garden{bottom:-53px}}
 @media(max-width:360px){.dates{font-size:11px}.dates strong{font-size:17px}.dates svg{width:20px}}
 
 #documents{background:var(--forest);color:var(--milk);border-top:1px solid #536e66;padding-block:clamp(52px,7vw,118px)}

@@ -84,13 +84,12 @@ body>#contacts{
   height:0;pointer-events:none;user-select:none;z-index:1
 }
 .pipeline:not([data-ready]){visibility:hidden}
-.pipeline :is(.outlet,.valve,.plug,.socket,.sections){
+.pipeline :is(.valve,.plug,.socket,.sections){
   position:absolute;left:50%;background-size:100% 100%;background-repeat:no-repeat
 }
-.pipeline :is(.outlet,.sections){opacity:var(--arrival,0)}
-.pipeline .outlet{
-  background-image:var(--outlet-img);width:6em;height:3em;top:-1em;margin-left:-5em;
-  filter:drop-shadow(.15em .24em .1em #081c1b65)
+.spring-bend{
+  position:absolute;top:0;overflow:visible;visibility:hidden;
+  filter:drop-shadow(.08em .12em .08em #061b1840)
 }
 .pipeline .sections{inset:1.95em 0 2.05em;}
 .pipeline .section{

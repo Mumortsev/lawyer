@@ -3,7 +3,7 @@ from os import getenv
 from shutil import which
 from playwright.sync_api import sync_playwright
 
-base = getenv('SITE', 'http://127.0.0.1:4051/lawyer/') + 'gas/?v=pipeline13'
+base = getenv('SITE', 'http://127.0.0.1:4051/lawyer/') + 'gas/?v=spring14'
 sizes = [(390,844), (320,620), (360,800), (412,790), (768,1024),
          (1024,768), (1366,768), (1440,900), (1920,1080)]
 # Allow scroll, ResizeObserver and requestAnimationFrame to settle before measuring.
@@ -31,6 +31,31 @@ inspect = """async () => {
     await scroll(top+run*.083);
     if(getComputedStyle(find('.leaf')).transform==='none' ||
        parseFloat(find('.leaf').style.getPropertyValue('--curve'))<.2) throw Error('tear');
+    const travel=Math.min(180,innerHeight*.21);
+    const bend=find('.spring-bend');
+    const arc=bend.querySelector('.arc');
+    const samples=new Map();
+    for(const t of [-.1,.2,.45,.72,.95,1,.95,.72,.45,.2,-.1]){
+        await scroll(top+run+t*travel);
+        if(t<1 && find('.section').dataset.finished!=='no') throw Error('early tube');
+        if((getComputedStyle(bend).visibility==='visible')!==(t>0)) throw Error('early bend');
+        if(t<0) continue;
+        const source=rect('.chapters button:last-child');
+        const line=rect('.spring-bend');
+        const neck=rect('.spring-bend .neck');
+        const sections=rect('.sections');
+        if(Math.abs(line.x-source.x)>1 || Math.abs(line.y-source.y-1)>1 ||
+           rect('.spring-bend .metal').top<rect('.garden').bottom-1) throw Error('spring alignment '+JSON.stringify({source,line,metal:rect('.spring-bend .metal'),garden:rect('.garden')}));
+        const length=arc.getTotalLength();
+        const height=rect('.spring-bend .metal').height;
+        if((length>0)!==(t>.5) || (neck.height>0)!==(t>.91) ||
+           (height>sections.width*.8)!==(t>.3)) throw Error('bend sequence');
+        if(t===1 && (Math.abs(neck.x-sections.x)>1 || neck.bottom<sections.top ||
+            neck.bottom-sections.top>2)) throw Error('pipe connection');
+        const frame=[height,length,neck.height];
+        if(samples.has(t) && samples.get(t).some((n,i)=>n!==frame[i])) throw Error('bend reverse');
+        samples.set(t,frame);
+    }
     await scroll(top+run+innerHeight*.45);
     const count=()=>pipe.querySelectorAll('[data-finished=yes]').length;
     const first=count();
@@ -70,7 +95,7 @@ with sync_playwright() as pw:
         assert states[0]==states[-1]==[0,0,0] and states[4]==[255,1,1], states
         assert 0<states[1][0]<255 and 0<states[2][1]<1 and 0<states[3][2]<1, states
         assert states[1]==states[-2] and states[2]==states[-3], states
-        print(w,h,'calendar, travel, socket, reverse OK',flush=True)
+        print(w,h,'calendar, bend, travel, socket, reverse OK',flush=True)
     page.set_viewport_size(dict(width=390,height=844))
     page.locator('#postponed').check()
     page.locator('.brief a[href="#contacts"]').tap()
@@ -94,6 +119,7 @@ with sync_playwright() as pw:
             page.add_init_script("Object.defineProperty(navigator,'connection',{value:{saveData:true}})")
         page.goto(base, wait_until='networkidle')
         assert page.locator('.story').evaluate('e=>e.offsetHeight===e.firstElementChild.offsetHeight')
+        assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
         if mode=='nojs':
             assert not page.locator('.callback').is_visible()
             assert page.locator('#contacts a[href="#documents"]').is_visible()

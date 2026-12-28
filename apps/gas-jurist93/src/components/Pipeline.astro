@@ -1,9 +1,10 @@
 ---
-const finishes = ['tube','joint','band','outlet','wheel','valve','plug','socket']
+import SpringBend from './SpringBend.astro';
+const finishes = ['tube','joint','band','wheel','valve','plug','socket']
   .map(part=>'--'+part+'-img:url("'+import.meta.env.BASE_URL+'assets/hardware/'+part+'.webp")').join(';');
 ---
 <div class="pipeline" style={finishes} aria-hidden="true">
-  <div class="outlet"></div>
+  <SpringBend />
   <div class="sections"></div>
   <div class="valve"><i></i></div>
   <div class="plug"></div>

@@ -1,3 +1,5 @@
+import {springBend} from './springBend';
+
 // Orthographic renders share one unit (the tube diameter). Only the actively
 // extending section and its joint change during a typical scroll frame.
 export function initPipeline(){
@@ -5,7 +7,8 @@ export function initPipeline(){
   const rack=pipe.querySelector<HTMLElement>('.sections')!;
   const story=document.querySelector<HTMLElement>('.story')!;
   const stage=story.querySelector<HTMLElement>('.stage')!;
-  const garden=stage.querySelector<HTMLElement>('.garden')!;
+  const spring=stage.querySelector<HTMLButtonElement>('.chapters button:last-child')!;
+  const bend=springBend(pipe.querySelector<SVGSVGElement>('.spring-bend')!);
   const box=document.querySelector<HTMLElement>('.callback')!;
   const circuit=box.querySelector<SVGPathElement>('.trace path')!;
   const motion=matchMedia('(prefers-reduced-motion:no-preference)');
@@ -15,16 +18,19 @@ export function initPipeline(){
   let origin=0,start=0,end=0,diameter=0,pitch=0;
   let pieces:HTMLElement[]=[];
   let frame=0,dirty=true,begin=0,finish=0;
-  let lastPhase=-1, lastArrival=-1;
+  let lastPhase=-1;
   function measure(){
     diameter=parseFloat(getComputedStyle(pipe).fontSize);
     const top=document.body.getBoundingClientRect().top;
-    const source=garden.getBoundingClientRect();
+    const source=spring.getBoundingClientRect();
+    const rail=pipe.getBoundingClientRect();
     const hero=stage.getBoundingClientRect();
     const target=box.getBoundingClientRect();
     // At the end of sticky travel the source and page share a coordinate system.
     origin=story.getBoundingClientRect().bottom-top-hero.height;
-    start=origin+(source.top-hero.top)+source.height*.754;
+    // The active underline is 2 CSS pixels tall.
+    start=origin+(source.top-hero.top)+1;
+    bend.size(source.width,rail.left+rail.width/2-source.left,diameter);
     const w=target.width,h=target.height,r=parseFloat(getComputedStyle(box).borderRadius);
     const port=Math.min(152,h*.36);
     end=target.top-top+port;
@@ -58,18 +64,17 @@ export function initPipeline(){
   function paint(){
     frame=0;
     if(dirty){measure();dirty=false;}
-    const fixed=!motion.matches || data?.saveData;
+    const fixed=!motion.matches || !!data?.saveData;
     const y=scrollY;
     const sourceProgress=y-origin;
     const phase=fixed?1:clamp((y-begin)/(finish-begin));
-    const front=Math.min(y+innerHeight*.65,start+Math.max(0,sourceProgress)*2.1);
+    const travel=Math.min(180,innerHeight*.21);
+    bend.draw(fixed?1:clamp(sourceProgress/travel),fixed);
+    const after=Math.max(0,sourceProgress-travel);
+    const tip=start+2*diameter+after;
+    const front=tip+(y+innerHeight*.65-tip)*ease(after/(innerHeight*.45));
     const reach=front+(end-front)*ease(phase/.22);
-    const arrival=fixed?1:ease((sourceProgress+22)/48);
-    if(arrival!==lastArrival){
-      pipe.style.setProperty('--arrival',String(arrival));
-      lastArrival=arrival;
-    }
-    const grown=(reach-start-2*diameter)/pitch;
+    const grown=(reach-(start+2*diameter))/pitch;
     for(let i=0;i<pieces.length;i++){
       const part=pieces[i];
       const f=clamp(grown-i);
@@ -96,7 +101,7 @@ export function initPipeline(){
   }
   function resize(){dirty=true;update();}
   const observer=new ResizeObserver(resize);
-  for(const item of document.querySelectorAll('body, .story, .stage, .garden, .callback, #documents, .paper, #steps, #contacts'))observer.observe(item);
+  for(const item of document.querySelectorAll('body, .story, .stage, .calendar, .chapters button:last-child, .callback, #documents, .paper, #steps, #contacts'))observer.observe(item);
   window.addEventListener('scroll',update,{passive:true});
   window.addEventListener('resize',resize);
   window.addEventListener('pageshow',resize);
